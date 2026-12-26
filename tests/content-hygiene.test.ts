@@ -41,4 +41,14 @@ describe("content hygiene", () => {
     expect(findDashHits("aralik — yasak").length).toBe(1);
     expect(findDashHits("2–3 dk").length).toBe(1);
   });
+
+  test("loopback ipv4 is allowed and other ipv4 stays blocked", () => {
+    expect(findSecretHits("ssh -L 4000:127.0.0.1:4000 kullanici@sunucu")).toEqual(
+      [],
+    );
+    expect(findSecretHits("panel 203.0.113.10 uzerinde acik").length).toBe(1);
+    expect(
+      findSecretHits("once 127.0.0.1 sonra 198.51.100.20").map((hit) => hit.excerpt),
+    ).toEqual(["198.51.100.20"]);
+  });
 });
