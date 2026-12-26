@@ -2,7 +2,9 @@ const EM_DASH = "\u2014";
 const EN_DASH = "\u2013";
 
 const IPV4 =
-  /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/;
+  /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g;
+
+const LOOPBACK_IPV4 = "127.0.0.1";
 
 const PERSONAL_HOST =
   /\b(?:jellyfin|sonarr|radarr|nzbget|prowlarr|ombi|jellyseerr|bazarr|coolify|teslamate|grafana|homeassistant|home-assistant|home)\.erbilnas\.com\b/i;
@@ -30,8 +32,11 @@ export function findDashHits(text: string): HygieneHit[] {
 
 export function findSecretHits(text: string): HygieneHit[] {
   const hits: HygieneHit[] = [];
-  const ipv4 = text.match(IPV4);
-  if (ipv4) hits.push({ rule: "ipv4", excerpt: ipv4[0] });
+  for (const match of text.matchAll(IPV4)) {
+    if (match[0] !== LOOPBACK_IPV4) {
+      hits.push({ rule: "ipv4", excerpt: match[0] });
+    }
+  }
   const host = text.match(PERSONAL_HOST);
   if (host) hits.push({ rule: "personal-host", excerpt: host[0] });
   const secretRe = new RegExp(SECRET_ASSIGNMENT.source, "gi");

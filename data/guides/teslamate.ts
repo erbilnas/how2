@@ -12,7 +12,7 @@ const COMPOSE = `services:
       - DATABASE_HOST=database
       - MQTT_HOST=mosquitto
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     volumes:
       - ./import:/opt/app/import
     cap_drop:
@@ -39,7 +39,7 @@ const COMPOSE = `services:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=CHANGE_ME_GRAFANA_PASS
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - teslamate-grafana-data:/var/lib/grafana
 
@@ -55,7 +55,7 @@ volumes:
   teslamate-db:
   teslamate-grafana-data:
   mosquitto-conf:
-  mosquitto-data`;
+  mosquitto-data:`;
 
 const DOCKER_INSTALL = `sudo apt update
 sudo apt install -y docker.io docker-compose-v2
@@ -67,16 +67,27 @@ docker compose version`;
 const START = `docker compose up -d
 docker compose ps`;
 
+const SSH_TUNNEL = `ssh -L 4000:127.0.0.1:4000 -L 3000:127.0.0.1:3000 kullanici@sunucu-adresi`;
+
 const BACKUP = `docker compose exec -T database pg_dump -U teslamate teslamate > ./teslamate.bck`;
 
-const RESTORE = `# Once TeslaMate kaydini durdurun
-docker compose stop teslamate grafana
+const RESTORE = `# TeslaMate kaydini durdurun
+docker compose stop teslamate
+
+# public semasini silip yeniden kurun, cube ve earthdistance eklentilerini ekleyin
+docker compose exec -T database psql -U teslamate teslamate -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public; CREATE EXTENSION cube WITH SCHEMA public; CREATE EXTENSION earthdistance WITH SCHEMA public;"
 
 # Yedegi geri yukleyin
 docker compose exec -T database psql -U teslamate teslamate < ./teslamate.bck
 
-# Servisleri yeniden acin
-docker compose start teslamate grafana`;
+# TeslaMate kaydini yeniden acin
+docker compose start teslamate`;
+
+const MQTT_LAN = `# Home Assistant baska bir makinedeyse mosquitto servisine ekleyin.
+# <lan-veya-tailscale-adresi> yerine TeslaMate makinesinin LAN veya Tailscale arayuz adresini yazin.
+# 1883 portunu tum ag arayuzlerinde yayinlamayin. MQTT kimlik dogrulamasini acin.
+    ports:
+      - "<lan-veya-tailscale-adresi>:1883:1883"`;
 
 export const teslamateGuide: Guide = {
   slug: "teslamate",
@@ -473,7 +484,7 @@ export const teslamateGuide: Guide = {
       blocks: [
         {
           type: "prose",
-          text: "Boş bir klasör açın, örneğin teslamate. Aşağıdaki dosyayı kopyalayıp docker-compose.yml adıyla kaydedin. ENCRYPTION_KEY Tesla anahtarlarını şifreler. DATABASE_PASS ve POSTGRES_PASSWORD aynı olmalıdır. Grafana ilk şifresi CHANGE_ME_GRAFANA_PASS yerindeki değerdir.",
+          text: "Boş bir klasör açın, örneğin teslamate. Aşağıdaki dosyayı kopyalayıp docker-compose.yml adıyla kaydedin. ENCRYPTION_KEY Tesla anahtarlarını şifreler. DATABASE_PASS ve POSTGRES_PASSWORD aynı olmalıdır. Grafana ilk şifresi CHANGE_ME_GRAFANA_PASS yerindeki değerdir. TeslaMate ve Grafana portları yalnızca 127.0.0.1 üzerinde dinler; Docker bu portları tüm ağ arayüzlerinde yayınlamaz.",
         },
         {
           type: "code",
@@ -510,8 +521,8 @@ export const teslamateGuide: Guide = {
       stepNumber: 2,
       icon: "download",
       estimatedMinutes: 8,
-      tip: "İlk açılışta imajlar iner, birkaç dakika sürebilir. docker compose ps çıktısında servisler running görünmeli.",
-      why: "Konteynerler ayakta değilse TeslaMate ve Grafana sayfaları hiç açılmaz. Bu adım bütün zincirin temelidir.",
+      tip: "İlk açılışta imajlar iner, birkaç dakika sürebilir. docker compose ps çıktısında servisler running görünmeli. Paneli açmadan önce güvenli erişimi kurun.",
+      why: "Konteynerler ayakta değilse TeslaMate ve Grafana sayfaları hiç açılmaz. Portlar yalnızca 127.0.0.1 üzerinde durduğu için arayüzü açmadan önce tünel, Tailscale veya ters vekil gerekir.",
       blocks: [
         {
           type: "prose",
@@ -522,6 +533,28 @@ export const teslamateGuide: Guide = {
           filename: "servisleri-baslat.sh",
           language: "bash",
           code: START,
+        },
+        {
+          type: "callout",
+          kind: "tip",
+          text: "Uyarı: Docker, yayınlanan portları iptables üzerinden doğrudan açar ve UFW gibi ana makine güvenlik duvarlarını varsayılan olarak atlar. Bu yüzden compose dosyası 4000 ve 3000 portlarını yalnızca 127.0.0.1 adresine bağlar. TeslaMate kendi giriş koruması olmadan çalışır; paneli kamu VPS IP'si üzerinden düz HTTP ile açmayın.",
+        },
+        {
+          type: "prose",
+          pathIds: ["vps"],
+          text: "Yol A: VPS üzerinde paneli açmadan önce güvenli erişimi kurun. En sade yol, kendi bilgisayarınızda SSH tüneli açmaktır. Tünel açıkken tarayıcıda http://127.0.0.1:4000 TeslaMate, http://127.0.0.1:3000 Grafana olur. Alternatif olarak Tailscale kurup Tailscale Serve ile yerel portları yalnızca kendi Tailscale ağınıza açabilir veya kimlik doğrulamalı HTTPS ters vekil kullanabilirsiniz. Tesla tokenlarını ancak bu güvenli adresten girdikten sonra yapıştırın.",
+        },
+        {
+          type: "code",
+          filename: "ssh-tuneli.sh",
+          language: "bash",
+          pathIds: ["vps"],
+          code: SSH_TUNNEL,
+        },
+        {
+          type: "prose",
+          pathIds: ["home"],
+          text: "Yol B: Cihazın başındaysanız tarayıcıda http://127.0.0.1:4000 açılır. Başka bir ev cihazından bakmak için SSH tüneli veya Tailscale kullanın. Portlar yalnızca loopback üzerinde olduğu için LAN adresi üzerinden 4000 açılmaz. Tesla tokenlarını kamu IP veya düz HTTP üzerinden girmeyin.",
         },
         {
           type: "checklist",
@@ -536,7 +569,7 @@ export const teslamateGuide: Guide = {
             },
             {
               id: "tm-s2-3",
-              text: "Aynı ağdaki tarayıcıda http://<sunucu-ip>:4000 adresinin açıldığını kontrol edin.",
+              text: "Güvenli erişimi kurduktan sonra tarayıcıda http://127.0.0.1:4000 adresinin açıldığını kontrol edin.",
             },
           ],
         },
@@ -553,7 +586,7 @@ export const teslamateGuide: Guide = {
       blocks: [
         {
           type: "prose",
-          text: "TeslaMate ilk anahtarı kendi üretmez. Tesla Auth (masaüstü) veya Auth app for Tesla (iOS) ile Tesla'nın kendi giriş penceresinde oturum açın. Uygulama size bir Access Token ve bir Refresh Token gösterir. TeslaMate sayfasında ikisini yapıştırıp giriş yapın. Şifreniz sunucuya yazılmaz.",
+          text: "TeslaMate ilk anahtarı kendi üretmez. Tesla Auth (masaüstü) veya Auth app for Tesla (iOS) ile Tesla'nın kendi giriş penceresinde oturum açın. Uygulama size bir Access Token ve bir Refresh Token gösterir. Tokenları yalnızca güvenli erişim kurulduktan sonra, http://127.0.0.1:4000 veya kimlik doğrulamalı HTTPS adresinde yapıştırın. Kamu VPS IP'si üzerinden düz HTTP kullanmayın. Şifreniz sunucuya yazılmaz.",
         },
         {
           type: "checklist",
@@ -572,7 +605,7 @@ export const teslamateGuide: Guide = {
             },
             {
               id: "tm-s3-4",
-              text: "http://<sunucu-ip>:4000 sayfasında iki anahtarı yapıştırıp girişi tamamlayın. Aracın listede göründüğünü kontrol edin.",
+              text: "Güvenli erişim açıkken http://127.0.0.1:4000 sayfasında iki anahtarı yapıştırıp girişi tamamlayın. Aracın listede göründüğünü kontrol edin.",
             },
           ],
         },
@@ -592,7 +625,7 @@ export const teslamateGuide: Guide = {
           items: [
             {
               id: "tm-s4-1",
-              text: "http://<sunucu-ip>:3000 adresini açın. Kullanıcı adı admin, şifre compose dosyasına yazdığınız Grafana şifresidir.",
+              text: "Güvenli erişim açıkken http://127.0.0.1:3000 adresini açın. Kullanıcı adı admin, şifre compose dosyasına yazdığınız Grafana şifresidir.",
             },
             {
               id: "tm-s4-2",
@@ -621,43 +654,43 @@ export const teslamateGuide: Guide = {
       icon: "play",
       estimatedMinutes: 10,
       tip: "4000 ve 3000 portlarını şifresiz internete açma. TeslaMate'in kendi giriş koruması yoktur; Grafana da tek başına yeterli kilit değildir.",
-      why: "Paneller konum ve sürüş geçmişi tutar. Açık port, bu geçmişi internetteki herkese gösterebilir.",
+      why: "Paneller konum ve sürüş geçmişi tutar. Açık port, bu geçmişi internetteki herkese gösterebilir. Docker UFW gibi güvenlik duvarlarını atladığı için loopback bağını bozmayın.",
       blocks: [
         {
           type: "callout",
           kind: "tip",
-          text: "Uyarı: 4000 ve 3000 portlarını modemden veya VPS güvenlik duvarından şifresiz internete açmayın. Dışarıdan bakmak için Tailscale veya HTTPS ve giriş korumalı bir ters vekil kullanın.",
+          text: "Uyarı: Docker, yayınlanan portları iptables ile doğrudan açar ve UFW gibi ana makine güvenlik duvarlarını varsayılan olarak atlar. 4000 ve 3000 portlarını tüm ağ arayüzlerine açmayın. Dışarıdan bakmak için SSH tüneli, Tailscale veya HTTPS ve giriş korumalı bir ters vekil kullanın.",
         },
         {
           type: "checklist",
           items: [
             {
               id: "tm-s5-1",
-              text: "Sunucuya Tailscale kurun, bakacağınız telefon ve bilgisayara da ekleyin.",
+              text: "Sunucuya Tailscale kurun, bakacağınız telefon ve bilgisayara da ekleyin. Tailscale Serve ile yerel 4000 ve 3000 portlarını yalnızca kendi ağınıza açın veya Tailscale üzerinden SSH tüneli kullanın.",
             },
             {
               id: "tm-s5-2",
-              text: "Tailscale açıkken panelleri Tailscale adresinden deneyin. Modemde port açmayın.",
+              text: "Tailscale veya SSH tüneli açıkken panelleri http://127.0.0.1:4000 ve http://127.0.0.1:3000 üzerinden deneyin. Modemde port açmayın.",
             },
             {
               id: "tm-s5-3",
-              text: "İsterseniz Caddy veya benzeri bir ters vekil ile HTTPS ve ek giriş koruması kurun.",
+              text: "İsterseniz Caddy veya benzeri bir ters vekil ile HTTPS ve ek giriş koruması kurun. Ters vekil yerel 127.0.0.1 portlarına bağlansın.",
             },
             {
               id: "tm-s5-4",
-              text: "Güvenlik duvarında 4000 ve 3000 portlarının herkese açık olmadığını kontrol edin.",
+              text: "4000 ve 3000 portlarının yalnızca 127.0.0.1 üzerinde dinlediğini ve herkese açık olmadığını kontrol edin.",
             },
           ],
         },
         {
           type: "prose",
           pathIds: ["home"],
-          text: "Yol B: Ev ağında paneller zaten açılır. Dışarıdan bakmak için Tailscale en sade yoldur. Modemde port yönlendirmeyin.",
+          text: "Yol B: Cihaz başında http://127.0.0.1:4000 yeter. Evdeki başka bir cihazdan veya dışarıdan bakmak için SSH tüneli ya da Tailscale kullanın. Modemde port yönlendirmeyin.",
         },
         {
           type: "prose",
           pathIds: ["vps"],
-          text: "Yol A: VPS internette olduğu için portlar varsayılan olarak dışarıdan görünebilir. Tailscale kurun veya ters vekil olmadan 4000 ve 3000'i kapatın.",
+          text: "Yol A: Portlar 127.0.0.1 üzerinde kalsa da compose dosyasını tüm ağ arayüzlerine yayınlayacak şekilde değiştirmeyin. SSH tüneli, Tailscale veya kimlik doğrulamalı HTTPS ters vekil olmadan paneli açmayın.",
         },
       ],
     },
@@ -682,7 +715,7 @@ export const teslamateGuide: Guide = {
         },
         {
           type: "prose",
-          text: "Geri yüklemeden önce TeslaMate kaydını durdurun. Aşağıdaki sıra mevcut veritabanının üstüne yazar; önce elinizdeki yedeğin doğru dosya olduğundan emin olun.",
+          text: "Geri yüklemeden önce TeslaMate kaydını durdurun. Dolu bir veritabanına doğrudan yedek basmak tablo zaten var ve yinelenen anahtar hataları çıkarır. Önce public şemasını silip yeniden oluşturun, cube ve earthdistance eklentilerini kurun, sonra yedeği yükleyin ve TeslaMate kaydını yeniden açın. Elinizdeki yedeğin doğru dosya olduğundan emin olun.",
         },
         {
           type: "code",
@@ -724,18 +757,24 @@ export const teslamateGuide: Guide = {
       blocks: [
         {
           type: "prose",
-          text: "Compose dosyasında Mosquitto zaten vardır. Home Assistant tarafında MQTT entegrasyonunu aynı aracıya bağlayın. TeslaMate ayarlarından Home Assistant keşfini açarsanız araç sensörleri kendiliğinden görünür. Bu adım isteğe bağlıdır.",
+          text: "Compose dosyasında Mosquitto zaten vardır. TeslaMate ham teslamate/cars/... MQTT konularını yayınlar. TeslaMate ayarlarında Home Assistant keşfi diye bir anahtar yoktur. Home Assistant aynı makinede Docker içindeyse aracı adı mosquitto yeter. Home Assistant başka bir makinedeyse, örneğin Raspberry Pi üzerindeki HAOS, mosquitto 1883 portunu LAN veya Tailscale arayüzünde yayınlamalıdır. Portu tüm ağ arayüzlerinde açmayın ve MQTT kimlik doğrulamasını yapılandırın. Home Assistant tarafında TeslaMate resmi Home Assistant belgelerine göre MQTT sensör tanımlarını YAML yapılandırmasına ekleyin veya bir topluluk köprüsü ya da eklentisi kullanın. Bu adım isteğe bağlıdır.",
+        },
+        {
+          type: "code",
+          filename: "mosquitto-lan.yml",
+          language: "yaml",
+          code: MQTT_LAN,
         },
         {
           type: "checklist",
           items: [
             {
               id: "tm-s7-1",
-              text: "Home Assistant'ta MQTT entegrasyonunu ekleyin ve aracı adresini girin.",
+              text: "Home Assistant'ta MQTT entegrasyonunu ekleyin. Aynı makinede mosquitto, başka makinede LAN veya Tailscale arayüzündeki 1883 adresini ve MQTT kimlik bilgilerini girin.",
             },
             {
               id: "tm-s7-2",
-              text: "TeslaMate ayarlarından MQTT ve Home Assistant keşfini açın.",
+              text: "TeslaMate resmi belgelerine göre Home Assistant YAML yapılandırmasına MQTT sensör tanımlarını ekleyin veya bir topluluk köprüsü kullanın.",
             },
             {
               id: "tm-s7-3",

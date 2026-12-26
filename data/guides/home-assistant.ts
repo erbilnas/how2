@@ -566,7 +566,7 @@ export const homeAssistantGuide: Guide = {
       blocks: [
         {
           type: "prose",
-          text: "İki sade yol vardır. Tailscale ücretsiz özel ağ kurar; hem Home Assistant cihazına hem telefona kurulur. Nabu Casa (Home Assistant Link) ücretli ve daha kolaydır: Aralık 2026 liste fiyatı aylık 6,50 dolar, yıllık 65 dolar civarındadır ve uzaktan erişimin yanında bulut yedek de sunar. İkisinden birini seçmeniz yeter.",
+          text: "İki sade yol vardır. Tailscale ücretsiz özel ağ kurar; hem Home Assistant cihazına hem telefona kurulur. Nabu Casa (Home Assistant Cloud) ücretli ve daha kolaydır: Aralık 2026 liste fiyatı aylık 6,50 dolar, yıllık 65 dolar civarındadır ve uzaktan erişimin yanında bulut yedek de sunar. İkisinden birini seçmeniz yeter.",
         },
         {
           type: "checklist",
