@@ -24,7 +24,7 @@ export default defineNuxtConfig({
         {
           name: "description",
           content:
-            "Kendi sunucunuzu kurmak için sade, etkileşimli rehberler. İlk rehber: Jellyfin + NZB.",
+            "Teknik terimlere boğulmadan, tek tek işaretleyerek tamamlayabileceğin uygulamalı rehberler.",
         },
         { name: "theme-color", content: "#f7f5f2" },
         { name: "color-scheme", content: "light dark" },
@@ -42,5 +42,11 @@ export default defineNuxtConfig({
   typescript: {
     strict: true,
     typeCheck: false,
+  },
+
+  nitro: {
+    externals: {
+      inline: ["shiki"],
+    },
   },
 });

@@ -41,5 +41,11 @@ describe("guide registry", () => {
     expect(text).toContain("Adım 8: İlk uçtan uca test ve sık sorunlar");
     expect(text).toContain("docker-compose.yml");
     expect(text).toContain("Tailscale");
+    expect(text).toContain("Prowlarr & NZBGeek");
+    expect(guide.sections.find((section) => section.id === "adim-0")?.why).toBeTruthy();
+    expect(guide.sections.find((section) => section.id === "adim-0")?.tip).toBeTruthy();
+    expect(guide.summary).toBe(
+      "Film ve dizilerini tek yerde toplayıp tüm cihazlarından reklamsız izlemek için sıfırdan kurulum rehberi.",
+    );
   });
 });
