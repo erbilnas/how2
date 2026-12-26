@@ -189,6 +189,16 @@ export const jellyfinNzbGuide: Guide = {
       definition:
         "Evdeki bilgisayara dışarıdan güvenli bağlanmayı sağlayan özel ağ uygulaması.",
     },
+    {
+      term: "Trakt",
+      definition:
+        "İzlediğin film ve dizileri hesapta tutan ücretsiz izleme günlüğü.",
+    },
+    {
+      term: "Scrobble",
+      definition:
+        "Bir filmi veya bölümü bitirince bunu otomatik olarak izleme günlüğüne yazma işlemi.",
+    },
   ],
   paths: [
     {
@@ -486,7 +496,7 @@ export const jellyfinNzbGuide: Guide = {
       id: "kurulum",
       title: "Adım adım kurulum",
       caption:
-        "Adım 0'dan Adım 8'e sırayla git. Kutular tarayıcında saklanır. Adım 2'den sonrası iki yolda da aynıdır; klasör adları biraz farklı olabilir.",
+        "Adım 0'dan Adım 9'a sırayla git. Kutular tarayıcında saklanır. Adım 2'den sonrası iki yolda da aynıdır; klasör adları biraz farklı olabilir. Adım 9 isteğe bağlıdır.",
       blocks: [
         {
           type: "prose",
@@ -916,6 +926,42 @@ export const jellyfinNzbGuide: Guide = {
               "İçerik bulunamıyor",
               "Prowlarr'da NZBGeek testini çalıştırın. Kalite profili çok dar seçildiyse genişletin.",
             ],
+          ],
+        },
+      ],
+    },
+    {
+      id: "adim-9",
+      title: "Adım 9: Trakt ile otomatik izleme günlüğü (isteğe bağlı)",
+      stepNumber: 9,
+      icon: "clock",
+      estimatedMinutes: 5,
+      tip: "Infuse kullanıyorsan Trakt bağlantısını yalnızca tek tarafta (ya Jellyfin eklentisinde ya da Infuse içinde) açık bırak; ikisi birden açıksa aynı bölüm Trakt'a iki kez işlenebilir. Ayrıca aynı eklenti kataloğundan benzer şekilde Simkl veya anime için AniList gibi başka takip servisleri de eklenebilir.",
+      why: "Disk alanı açmak için izlediğin film ve dizileri sonradan silsen bile neyi ne zaman izlediğin Trakt geçmişinde kalıcı olarak durur; yeni sezon takibi ve izleme istatistiklerin kendiliğinden güncel kalır.",
+      blocks: [
+        {
+          type: "prose",
+          text: "Jellyfin'de bir film veya dizi bölümünü bitirdiğinde otomatik olarak Trakt hesabına izlendi olarak işlenir. Buna scrobble denir. Böylece izleme günlüğünü elle tutman gerekmez. Bu adım isteğe bağlıdır ve Yol A ile Yol B'de aynıdır. Ekstra bir Docker uygulaması gerekmez; Jellyfin'in kendi eklenti kataloğu yeter.",
+        },
+        {
+          type: "checklist",
+          items: [
+            {
+              id: "s9-1",
+              text: "Ücretsiz bir Trakt hesabı açın. Hesabınız varsa giriş yapın.",
+            },
+            {
+              id: "s9-2",
+              text: "Jellyfin Yönetim Paneli (Dashboard) içinde Plugins, sonra Catalog bölümüne gidin. Trakt eklentisini kurun ve Jellyfin'i yeniden başlatın.",
+            },
+            {
+              id: "s9-3",
+              text: "Plugins, sonra My Plugins, sonra Trakt ayarlarına girin. Kendi Jellyfin kullanıcınızı seçip Authorize Device düğmesine basın. Ekranda çıkan kodu trakt.tv/activate adresinde onaylayın.",
+            },
+            {
+              id: "s9-4",
+              text: "Kullanıcı ayarlarında izleme geçmişi senkronizasyonunu açın: otomatik scrobble ve zamanlanmış eşitleme. Kaydedin. Kısa bir bölüm veya film işaretleyip Trakt geçmişine düştüğünü doğrulayın.",
+            },
           ],
         },
       ],
