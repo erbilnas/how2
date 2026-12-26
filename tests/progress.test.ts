@@ -48,6 +48,11 @@ describe("progress helpers", () => {
         { estimatedMinutes: 10, complete: true, done: 2, total: 2 },
       ]),
     ).toBe(0);
+    expect(
+      remainingMinutesPartial([
+        { estimatedMinutes: 1, complete: false, done: 3, total: 4 },
+      ]),
+    ).toBe(1);
   });
 
   test("remaining time labels stay dash-free", () => {

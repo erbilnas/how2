@@ -44,7 +44,7 @@ export function remainingMinutesPartial(
     if (total <= 0) return sum + estimate;
     return sum + estimate * ((total - done) / total);
   }, 0);
-  return Math.round(leftover);
+  return leftover > 0 ? Math.max(1, Math.round(leftover)) : 0;
 }
 
 export function formatRemainingTime(minutes: number): string {

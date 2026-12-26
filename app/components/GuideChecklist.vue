@@ -42,6 +42,7 @@ const visible = computed(() =>
 
 <style scoped>
 .guide-check {
+  position: relative;
   display: flex;
   cursor: pointer;
   align-items: flex-start;
