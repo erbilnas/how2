@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://how2.erbilnas.com/sitemap.xml

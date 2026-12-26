@@ -1,0 +1,26 @@
+import { describe, expect, test } from "bun:test";
+import { guides, upcomingGuides } from "../data/guides";
+import { collectGuideText } from "../lib/guides";
+import { findDashHits, findSecretHits } from "../lib/content-hygiene";
+
+describe("content hygiene", () => {
+  test("Turkish guide copy has no em dash or en dash", () => {
+    for (const guide of guides) {
+      expect(findDashHits(collectGuideText(guide))).toEqual([]);
+    }
+    for (const item of upcomingGuides) {
+      expect(findDashHits(`${item.title} ${item.summary}`)).toEqual([]);
+    }
+  });
+
+  test("guide copy has no personal hosts, IPs, or secret assignments", () => {
+    for (const guide of guides) {
+      expect(findSecretHits(collectGuideText(guide))).toEqual([]);
+    }
+  });
+
+  test("dash detector fails on forbidden punctuation", () => {
+    expect(findDashHits("aralik — yasak").length).toBe(1);
+    expect(findDashHits("2–3 dk").length).toBe(1);
+  });
+});
