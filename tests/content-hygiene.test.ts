@@ -19,6 +19,24 @@ describe("content hygiene", () => {
     }
   });
 
+  test("documented CHANGE_ME placeholders are allowed", () => {
+    expect(
+      findSecretHits("POSTGRES_PASSWORD=CHANGE_ME_DB_PASSWORD"),
+    ).toEqual([]);
+    expect(
+      findSecretHits("GF_SECURITY_ADMIN_PASSWORD=CHANGE_ME_GRAFANA_PASS"),
+    ).toEqual([]);
+  });
+
+  test("real looking secret assignments still fail", () => {
+    expect(findSecretHits("password=supersecret").length).toBe(1);
+  });
+
+  test("personal teslamate and home hosts are blocked", () => {
+    expect(findSecretHits("teslamate.erbilnas.com").length).toBe(1);
+    expect(findSecretHits("home.erbilnas.com").length).toBe(1);
+  });
+
   test("dash detector fails on forbidden punctuation", () => {
     expect(findDashHits("aralik — yasak").length).toBe(1);
     expect(findDashHits("2–3 dk").length).toBe(1);

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { getGuide } from "../data/guides";
 import { tokenizeGlossary } from "../lib/glossary";
 
 const terms = [
@@ -48,5 +49,41 @@ describe("glossary tokenization", () => {
   test("does not match inside a longer word", () => {
     const tokens = tokenizeGlossary("Usenetci degil.", terms);
     expect(tokens).toEqual([{ type: "text", value: "Usenetci degil." }]);
+  });
+
+  test("teslamate glossary covers the required beginner terms", () => {
+    const guide = getGuide("teslamate");
+    const names = guide?.glossary?.map((item) => item.term) ?? [];
+    expect(names).toEqual([
+      "PostgreSQL",
+      "Grafana",
+      "MQTT",
+      "VPS",
+      "Tailscale",
+      "Docker Compose",
+      "Refresh Token",
+      "Ters Vekil",
+    ]);
+    for (const item of guide?.glossary ?? []) {
+      expect(item.definition.length).toBeGreaterThan(20);
+    }
+  });
+
+  test("home assistant glossary covers the required beginner terms", () => {
+    const guide = getGuide("home-assistant");
+    const names = guide?.glossary?.map((item) => item.term) ?? [];
+    expect(names).toEqual([
+      "HAOS",
+      "Zigbee",
+      "Matter",
+      "MQTT",
+      "Otomasyon",
+      "Add-on",
+      "HACS",
+      "Tailscale",
+    ]);
+    for (const item of guide?.glossary ?? []) {
+      expect(item.definition.length).toBeGreaterThan(20);
+    }
   });
 });

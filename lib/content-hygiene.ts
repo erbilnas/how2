@@ -5,7 +5,7 @@ const IPV4 =
   /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/;
 
 const PERSONAL_HOST =
-  /\b(?:jellyfin|sonarr|radarr|nzbget|prowlarr|ombi|jellyseerr|bazarr|coolify)\.erbilnas\.com\b/i;
+  /\b(?:jellyfin|sonarr|radarr|nzbget|prowlarr|ombi|jellyseerr|bazarr|coolify|teslamate|grafana|homeassistant|home-assistant|home)\.erbilnas\.com\b/i;
 
 const SECRET_ASSIGNMENT =
   /\b(?:api[_-]?key|password|passwd|secret|token)\s*[:=]\s*['"]?[A-Za-z0-9_\-]{8,}/i;
@@ -34,12 +34,21 @@ export function findSecretHits(text: string): HygieneHit[] {
   if (ipv4) hits.push({ rule: "ipv4", excerpt: ipv4[0] });
   const host = text.match(PERSONAL_HOST);
   if (host) hits.push({ rule: "personal-host", excerpt: host[0] });
-  const secret = text.match(SECRET_ASSIGNMENT);
-  if (secret) hits.push({ rule: "secret-assignment", excerpt: secret[0] });
+  const secretRe = new RegExp(SECRET_ASSIGNMENT.source, "gi");
+  for (const match of text.matchAll(secretRe)) {
+    if (!isDocumentedPlaceholder(match[0])) {
+      hits.push({ rule: "secret-assignment", excerpt: match[0] });
+    }
+  }
   if (PRIVATE_KEY.test(text)) {
     hits.push({ rule: "private-key", excerpt: "PRIVATE KEY" });
   }
   return hits;
+}
+
+function isDocumentedPlaceholder(assignment: string): boolean {
+  const value = assignment.split(/[:=]/).slice(1).join(":").trim().replace(/^['"]/, "");
+  return value.startsWith("CHANGE_ME");
 }
 
 function excerptAround(text: string, needle: string): string {
