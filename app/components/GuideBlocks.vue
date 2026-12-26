@@ -61,14 +61,14 @@ function assertNever(block: never): never {
           :height="block.height"
           class="h-auto w-full"
         >
-        <figcaption class="mt-3 text-sm text-[var(--muted)]">
+        <figcaption class="mt-3 text-sm text-[var(--ink-secondary)]">
           {{ block.caption }}
         </figcaption>
       </figure>
       <dl v-else-if="block.type === 'glossary'" class="space-y-4">
         <div v-for="item in block.items" :key="item.term">
           <dt class="font-medium">{{ item.term }}</dt>
-          <dd class="mt-1 text-[var(--muted)]">{{ item.definition }}</dd>
+          <dd class="mt-1 text-[var(--ink-secondary)]">{{ item.definition }}</dd>
         </div>
       </dl>
       <CostCalculator
@@ -80,14 +80,14 @@ function assertNever(block: never): never {
       />
       <dl
         v-else-if="block.type === 'pathSummary' && selectedPath"
-        class="grid gap-3"
+        class="path-summary-grid"
       >
         <div
           v-for="row in selectedPath.summary"
           :key="row.label"
-          class="rounded-lg bg-[var(--panel)] px-4 py-3"
+          class="path-summary-card"
         >
-          <dt class="text-sm text-[var(--muted)]">{{ row.label }}</dt>
+          <dt class="text-sm text-[var(--ink-secondary)]">{{ row.label }}</dt>
           <dd class="mt-1">{{ row.value }}</dd>
         </div>
       </dl>
@@ -109,3 +109,32 @@ function assertNever(block: never): never {
     </template>
   </div>
 </template>
+
+<style scoped>
+.path-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.path-summary-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: var(--surface-muted);
+  padding: 0.85rem 1rem;
+}
+
+.path-summary-card dd {
+  margin-top: 0.35rem;
+}
+
+@media (min-width: 640px) {
+  .path-summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>

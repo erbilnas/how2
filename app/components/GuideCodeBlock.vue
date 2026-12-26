@@ -49,14 +49,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <figure class="overflow-hidden rounded-lg border border-[var(--line)]">
-    <figcaption
-      class="flex items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-sm"
-    >
-      <span class="font-mono-ui text-[var(--muted)]">{{ filename || language || "kod" }}</span>
+  <figure class="guide-code-frame">
+    <figcaption class="guide-code-bar">
+      <span class="guide-code-name">{{ filename || language || "kod" }}</span>
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[var(--ink)] hover:bg-[var(--paper)]"
+        class="guide-code-copy"
+        :class="{ 'is-copied': copied }"
         @click="copy"
       >
         <Check v-if="copied" :size="14" :stroke-width="2" aria-hidden="true" />
@@ -69,11 +68,59 @@ onBeforeUnmount(() => {
       class="guide-code overflow-x-auto text-sm leading-6"
       v-html="highlighted.html"
     />
-    <pre v-else class="overflow-x-auto bg-[var(--paper)] p-4 text-sm leading-6"><code class="font-mono-ui">{{ code }}</code></pre>
+    <pre v-else class="overflow-x-auto p-4 text-sm leading-6"><code class="font-mono-ui">{{ code }}</code></pre>
   </figure>
 </template>
 
 <style scoped>
+.guide-code-frame {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.95rem;
+  background: var(--code-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.guide-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+  padding: 0.55rem 0.75rem;
+}
+
+.guide-code-name {
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0.18rem 0.6rem;
+  color: var(--ink-secondary);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.guide-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  padding: 0.3rem 0.6rem;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.guide-code-copy.is-copied {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
 .guide-code :deep(pre) {
   margin: 0;
   padding: 1rem;
@@ -82,12 +129,6 @@ onBeforeUnmount(() => {
 }
 
 .guide-code :deep(code) {
-  font-family:
-    ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Monaco,
-    Consolas,
-    monospace;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 </style>

@@ -21,20 +21,21 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="guide-step-card">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="flex min-w-0 items-start gap-3">
-        <span class="guide-step-badge">
-          <GuideIcon :name="icon" :size="16" />
+  <div class="guide-step-card" :class="{ 'is-complete': complete }">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="guide-step-badge" :class="{ 'is-complete': complete }">
+          <Check v-if="complete" :size="16" :stroke-width="2.4" aria-hidden="true" />
+          <GuideIcon v-else :name="icon" :size="16" />
           <span v-if="stepNumber != null">{{ stepNumber }}</span>
         </span>
         <div class="min-w-0">
-          <h2 class="font-display text-2xl font-semibold tracking-tight">
+          <h2 class="text-2xl font-bold tracking-tight">
             {{ title }}
           </h2>
-          <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
-            <span v-if="estimatedMinutes">{{ estimatedMinutes }} dk</span>
-            <span v-if="total">{{ done }}/{{ total }} tamam</span>
+          <p class="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-[var(--ink-secondary)]">
+            <span v-if="estimatedMinutes" class="pill">{{ estimatedMinutes }} dk</span>
+            <span v-if="total" class="pill">{{ done }}/{{ total }} tamam</span>
           </p>
         </div>
       </div>
@@ -42,6 +43,7 @@ const emit = defineEmits<{
         v-if="total"
         type="button"
         class="guide-step-toggle"
+        :class="{ 'is-complete': complete }"
         :aria-pressed="complete"
         @click="emit('toggleComplete')"
       >
@@ -61,31 +63,52 @@ const emit = defineEmits<{
 
 <style scoped>
 .guide-step-card {
+  border: 1px solid var(--border);
   border-radius: 1rem;
-  background: color-mix(in srgb, var(--panel) 55%, var(--paper));
-  padding: 1.15rem 1.1rem 1.25rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  padding: 1.3rem 1.2rem 1.4rem;
+}
+
+.guide-step-card.is-complete {
+  border-color: var(--success-border);
 }
 
 .guide-step-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  min-width: 2.4rem;
-  height: 2.4rem;
-  padding: 0 0.55rem;
-  border-radius: 0.7rem;
-  background: var(--paper);
+  min-width: 2.55rem;
+  height: 2.55rem;
+  padding: 0 0.6rem;
+  border-radius: 0.8rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+.guide-step-badge.is-complete {
+  background: var(--success-fill);
+  color: var(--on-success);
 }
 
 .guide-step-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border-radius: 0.5rem;
-  padding: 0.4rem 0.7rem;
-  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--surface-muted);
   font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.guide-step-toggle.is-complete {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success-ink);
 }
 </style>

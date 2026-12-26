@@ -53,7 +53,7 @@ function isStepSection(section: Guide["sections"][number]) {
         :glossary="guide.glossary"
         @toggle-complete="emit('toggleSection', section.id)"
       >
-        <p v-if="section.caption" class="mb-4 text-sm text-[var(--muted)]">
+        <p v-if="section.caption" class="mb-4 text-sm text-[var(--ink-secondary)]">
           <GuideRichText :text="section.caption" :glossary="guide.glossary" />
         </p>
         <GuideBlocks
@@ -67,13 +67,13 @@ function isStepSection(section: Guide["sections"][number]) {
         />
       </GuideStepCard>
 
-      <template v-else>
+      <div v-else class="guide-section-card">
         <div class="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 class="font-display text-2xl font-semibold tracking-tight">
+          <h2 class="text-2xl font-bold tracking-tight">
             {{ section.title }}
           </h2>
         </div>
-        <p v-if="section.caption" class="mt-2 text-sm text-[var(--muted)]">
+        <p v-if="section.caption" class="mt-2 text-sm text-[var(--ink-secondary)]">
           <GuideRichText :text="section.caption" :glossary="guide.glossary" />
         </p>
         <div v-if="section.tip || section.why" class="mt-4 space-y-3">
@@ -101,7 +101,18 @@ function isStepSection(section: Guide["sections"][number]) {
             @update:path-id="emit('update:pathId', $event)"
           />
         </div>
-      </template>
+      </div>
     </section>
   </div>
 </template>
+
+<style scoped>
+.guide-section-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  padding: 1.3rem 1.2rem 1.4rem;
+}
+</style>
+

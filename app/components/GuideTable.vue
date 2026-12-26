@@ -84,11 +84,11 @@ onBeforeUnmount(() => {
         <div ref="inner" class="inline-block min-w-full align-top">
           <table class="w-full min-w-[36rem] border-collapse text-left text-sm">
             <thead>
-              <tr class="border-b border-[var(--line)]">
+              <tr>
                 <th
                   v-for="column in columns"
                   :key="column"
-                  class="px-3 py-2 font-medium"
+                  class="px-4 py-3 font-semibold"
                 >
                   {{ column }}
                 </th>
@@ -98,12 +98,12 @@ onBeforeUnmount(() => {
               <tr
                 v-for="(row, rowIndex) in rows"
                 :key="rowIndex"
-                class="border-b border-[var(--line)] align-top"
+                class="align-top"
               >
                 <td
                   v-for="(cell, cellIndex) in row"
                   :key="cellIndex"
-                  class="px-3 py-3"
+                  class="px-4 py-3.5"
                 >
                   {{ cell }}
                 </td>
@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
     <p
       v-show="cueVisible"
       :id="cueId"
-      class="guide-table-cue mt-2 flex items-center gap-1.5 text-sm text-[var(--muted)]"
+      class="guide-table-cue mt-2 flex items-center gap-1.5 text-sm text-[var(--ink-secondary)]"
     >
       <span>Sağa kaydır</span>
       <svg
@@ -150,6 +150,13 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.guide-table-frame {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.95rem;
+  background: var(--surface);
+}
+
 .guide-table-scroller {
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
@@ -158,6 +165,15 @@ onBeforeUnmount(() => {
 .guide-table-scroller:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+thead tr {
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr + tr {
+  border-top: 1px solid var(--border);
 }
 
 .guide-table-fade {
@@ -170,12 +186,12 @@ onBeforeUnmount(() => {
 
 .guide-table-fade-right {
   right: 0;
-  background: linear-gradient(to right, transparent, var(--paper));
+  background: linear-gradient(to right, transparent, var(--surface));
 }
 
 .guide-table-fade-left {
   left: 0;
-  background: linear-gradient(to left, transparent, var(--paper));
+  background: linear-gradient(to left, transparent, var(--surface));
 }
 
 .guide-table-cue-arrow {

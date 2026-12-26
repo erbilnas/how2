@@ -4,6 +4,7 @@ import {
   CircleCheck,
   Clapperboard,
   Clock,
+  Compass,
   Download,
   Folder,
   Library,
@@ -12,7 +13,6 @@ import {
   MonitorPlay,
   Search,
   Settings,
-  CircleHelp,
 } from "lucide-vue-next";
 
 const props = defineProps<{
@@ -33,7 +33,7 @@ const icons = {
   play: MonitorPlay,
   search: Search,
   settings: Settings,
-  why: CircleHelp,
+  why: Compass,
 } as const;
 
 const icon = computed(() => {
