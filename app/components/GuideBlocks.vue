@@ -80,12 +80,12 @@ function assertNever(block: never): never {
       />
       <dl
         v-else-if="block.type === 'pathSummary' && selectedPath"
-        class="grid gap-3"
+        class="path-summary-grid"
       >
         <div
           v-for="row in selectedPath.summary"
           :key="row.label"
-          class="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3"
+          class="path-summary-card"
         >
           <dt class="text-sm text-[var(--ink-secondary)]">{{ row.label }}</dt>
           <dd class="mt-1">{{ row.value }}</dd>
@@ -109,3 +109,32 @@ function assertNever(block: never): never {
     </template>
   </div>
 </template>
+
+<style scoped>
+.path-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.path-summary-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: var(--surface-muted);
+  padding: 0.85rem 1rem;
+}
+
+.path-summary-card dd {
+  margin-top: 0.35rem;
+}
+
+@media (min-width: 640px) {
+  .path-summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>

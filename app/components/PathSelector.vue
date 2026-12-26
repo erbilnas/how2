@@ -35,6 +35,7 @@ const emit = defineEmits<{
 .path-switch {
   display: grid;
   grid-template-columns: 1fr;
+  align-items: stretch;
   gap: 0.35rem;
   margin-top: 0.7rem;
   padding: 0.3rem;
@@ -44,6 +45,10 @@ const emit = defineEmits<{
 }
 
 .path-switch-btn {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
   border-radius: 999px;
   padding: 0.7rem 0.95rem;
   color: var(--ink-secondary);

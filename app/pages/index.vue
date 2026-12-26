@@ -64,7 +64,7 @@ function guideSteps(guide: (typeof guides)[number]) {
       <p class="mt-2 text-sm text-[var(--ink-secondary)]">
         Bu konular planlandı. Henüz açılmadıkları için bağlantı yok.
       </p>
-      <ul class="mt-5 grid gap-3 sm:grid-cols-3">
+      <ul class="upcoming-grid mt-5 grid items-stretch gap-3 sm:grid-cols-3">
         <li
           v-for="item in upcomingGuides"
           :key="item.slug"
@@ -125,10 +125,17 @@ function guideSteps(guide: (typeof guides)[number]) {
 }
 
 .upcoming-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
   border: 1px solid var(--border);
   border-radius: 1rem;
   background: var(--surface);
   padding: 1.1rem 1.05rem 1.15rem;
   box-shadow: var(--shadow-card);
+}
+
+.upcoming-card h3 {
+  min-height: 1.5em;
 }
 </style>

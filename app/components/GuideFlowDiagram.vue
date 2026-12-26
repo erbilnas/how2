@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight } from "lucide-vue-next";
+import { ChevronDown, ChevronRight } from "lucide-vue-next";
 import type { FlowNode } from "../../data/guides/types";
 import { flowNodeIndex, initialFlowSelection, selectFlowNode } from "../../lib/flow";
 
@@ -51,16 +51,32 @@ watch(
           :aria-pressed="selectedId === node.id"
           @click="select(node.id)"
         >
-          <span class="guide-flow-index">{{ index + 1 }}</span>
-          <span class="guide-flow-icon">
-            <GuideIcon :name="nodeIcons[node.id]" :size="16" />
+          <span class="guide-flow-head">
+            <span class="guide-flow-index">{{ index + 1 }}</span>
+            <span class="guide-flow-icon">
+              <GuideIcon :name="nodeIcons[node.id]" :size="16" />
+            </span>
           </span>
-          <span class="guide-flow-title">{{ node.title }}</span>
-          <span v-if="node.badge" class="guide-flow-badge">{{ node.badge }}</span>
+          <span class="guide-flow-copy">
+            <span class="guide-flow-title">{{ node.title }}</span>
+            <span
+              class="guide-flow-badge"
+              :class="{ 'is-empty': !node.badge }"
+            >
+              {{ node.badge || "\u00a0" }}
+            </span>
+          </span>
         </button>
         <ChevronRight
           v-if="index < nodes.length - 1"
-          class="guide-flow-arrow"
+          class="guide-flow-arrow guide-flow-arrow-x"
+          :size="16"
+          :stroke-width="2"
+          aria-hidden="true"
+        />
+        <ChevronDown
+          v-if="index < nodes.length - 1"
+          class="guide-flow-arrow guide-flow-arrow-y"
           :size="16"
           :stroke-width="2"
           aria-hidden="true"
@@ -99,9 +115,10 @@ watch(
 }
 
 .guide-flow-track {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.15rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -115,12 +132,12 @@ watch(
 
 .guide-flow-node {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
   width: 100%;
-  min-width: 0;
-  padding: 0.8rem 0.9rem;
+  height: 100%;
+  min-height: 4.15rem;
+  padding: 0.75rem 0.85rem;
   border: 1px solid var(--border);
   border-radius: 0.85rem;
   background: var(--surface);
@@ -135,6 +152,13 @@ watch(
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent),
     0 3px 0 var(--accent-border);
+}
+
+.guide-flow-head {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .guide-flow-index {
@@ -156,18 +180,40 @@ watch(
   color: var(--accent-ink);
 }
 
+.guide-flow-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
 .guide-flow-title {
   font-weight: 700;
+  line-height: 1.25;
 }
 
 .guide-flow-badge {
+  min-height: 1.05rem;
   font-size: 0.75rem;
+  line-height: 1.05rem;
   color: var(--ink-secondary);
+}
+
+.guide-flow-badge.is-empty {
+  display: none;
 }
 
 .guide-flow-arrow {
   display: none;
   color: var(--accent-ink);
+}
+
+.guide-flow-arrow-y {
+  display: block;
+  align-self: center;
+  margin: 0.1rem 0;
 }
 
 .guide-flow-panel {
@@ -188,43 +234,72 @@ watch(
 
 @container (min-width: 640px) {
   .guide-flow-track {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.7rem 1.45rem;
+    flex-flow: row wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0.85rem 1.7rem;
   }
 
   .guide-flow-item {
     position: relative;
+    flex: 0 0 calc((100% - 1.7rem) / 2);
+    width: calc((100% - 1.7rem) / 2);
   }
 
   .guide-flow-node {
-    min-height: 6.4rem;
+    min-height: 6.35rem;
     flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.55rem;
+    padding: 0.8rem 0.8rem 0.75rem;
   }
 
-  .guide-flow-arrow {
+  .guide-flow-head {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .guide-flow-title {
+    min-height: 2.5em;
+  }
+
+  .guide-flow-badge.is-empty {
+    display: block;
+    visibility: hidden;
+  }
+
+  .guide-flow-arrow-y {
+    display: none;
+  }
+
+  .guide-flow-arrow-x {
     display: block;
     position: absolute;
     top: 50%;
-    right: -1.05rem;
-    translate: 0 -50%;
+    right: -0.85rem;
+    translate: 50% -50%;
   }
 
-  .guide-flow-item:nth-child(4n) .guide-flow-arrow,
-  .guide-flow-item:last-child .guide-flow-arrow {
+  .guide-flow-item:nth-child(2n) .guide-flow-arrow-x,
+  .guide-flow-item:last-child .guide-flow-arrow-x {
     display: none;
   }
 }
 
-@container (min-width: 980px) {
-  .guide-flow-track {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0.5rem 1.2rem;
+@container (min-width: 720px) {
+  .guide-flow-item {
+    flex-basis: calc((100% - 5.1rem) / 4);
+    width: calc((100% - 5.1rem) / 4);
   }
 
-  .guide-flow-item:nth-child(4n) .guide-flow-arrow {
+  .guide-flow-item:nth-child(2n) .guide-flow-arrow-x {
     display: block;
+  }
+
+  .guide-flow-item:nth-child(4n) .guide-flow-arrow-x,
+  .guide-flow-item:last-child .guide-flow-arrow-x {
+    display: none;
   }
 }
 </style>

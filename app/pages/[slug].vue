@@ -86,7 +86,7 @@ const toc = computed(() =>
       />
     </div>
 
-    <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div class="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
       <aside class="min-w-0 lg:sticky lg:top-36 lg:self-start">
         <GuideToc :items="toc" />
       </aside>

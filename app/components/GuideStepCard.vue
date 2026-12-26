@@ -22,8 +22,8 @@ const emit = defineEmits<{
 
 <template>
   <div class="guide-step-card" :class="{ 'is-complete': complete }">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="flex min-w-0 items-start gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-3">
         <span class="guide-step-badge" :class="{ 'is-complete': complete }">
           <Check v-if="complete" :size="16" :stroke-width="2.4" aria-hidden="true" />
           <GuideIcon v-else :name="icon" :size="16" />

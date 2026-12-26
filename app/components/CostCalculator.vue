@@ -86,7 +86,7 @@ const bars = computed(() => {
       </label>
     </div>
 
-    <dl class="mt-5 grid gap-3 sm:grid-cols-2">
+    <dl class="cost-metric-grid mt-5 grid items-stretch gap-3 sm:grid-cols-2">
       <div class="cost-metric">
         <dt>Tahmini kurulum süresi</dt>
         <dd>
@@ -151,6 +151,9 @@ const bars = computed(() => {
 }
 
 .cost-metric {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
   border: 1px solid var(--border);
   border-radius: 0.95rem;
   background: var(--surface-muted);
@@ -158,12 +161,14 @@ const bars = computed(() => {
 }
 
 .cost-metric dt {
+  min-height: 2.5em;
   color: var(--ink-secondary);
   font-size: 0.85rem;
 }
 
 .cost-metric dd {
-  margin-top: 0.3rem;
+  margin-top: auto;
+  padding-top: 0.3rem;
   font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.03em;

@@ -26,7 +26,7 @@ defineProps<{
 <style scoped>
 .guide-callout {
   border-radius: 0.9rem;
-  padding: 0.95rem 1.05rem 1rem 1.1rem;
+  padding: 0.95rem 1.05rem;
   border: 1px solid transparent;
   border-left-width: 4px;
 }
