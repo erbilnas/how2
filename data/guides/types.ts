@@ -36,6 +36,21 @@ export interface GuideCalculator {
   platforms: StreamingPlatformRow[];
 }
 
+export interface GlossaryTerm {
+  term: string;
+  definition: string;
+  aliases?: string[];
+}
+
+export interface FlowNode {
+  id: string;
+  title: string;
+  explanation: string;
+  badge?: string;
+}
+
+export type CalloutKind = "tip" | "why";
+
 export type GuideBlock =
   | { type: "prose"; text: string; pathIds?: PathId[] }
   | { type: "checklist"; items: ChecklistItem[] }
@@ -57,12 +72,19 @@ export type GuideBlock =
     }
   | { type: "glossary"; items: { term: string; definition: string }[] }
   | { type: "calculator" }
-  | { type: "pathSummary" };
+  | { type: "pathSummary" }
+  | { type: "flow"; nodes: FlowNode[]; caption?: string }
+  | { type: "callout"; kind: CalloutKind; text: string; pathIds?: PathId[] };
 
 export interface GuideSection {
   id: string;
   title: string;
   caption?: string;
+  estimatedMinutes?: number;
+  stepNumber?: number;
+  icon?: string;
+  tip?: string;
+  why?: string;
   blocks: GuideBlock[];
 }
 
@@ -75,6 +97,7 @@ export interface Guide {
   paths: GuidePath[];
   defaultPathId: PathId;
   calculator?: GuideCalculator;
+  glossary?: GlossaryTerm[];
   sections: GuideSection[];
 }
 

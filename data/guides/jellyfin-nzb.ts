@@ -105,11 +105,91 @@ export const jellyfinNzbGuide: Guide = {
   slug: "jellyfin-nzb",
   title: "Jellyfin + NZB Kurulum Rehberi",
   summary:
-    "Hiç teknik bilgisi olmayan biri için baştan sona kendi medya sunucunuzu kurma rehberi ve etkileşimli kontrol listesi.",
+    "Film ve dizilerini tek yerde toplayıp tüm cihazlarından reklamsız izlemek için sıfırdan kurulum rehberi.",
   description:
-    "Seedbox ya da evdeki eski PC ile Jellyfin, NZBGet, Radarr ve Sonarr kurulumunu adım adım anlatan etkileşimli rehber.",
+    "Film ve dizilerini tek yerde toplayıp tüm cihazlarından reklamsız izlemek için sıfırdan kurulum rehberi.",
   updatedLabel: "Aralık 2026",
   defaultPathId: "seedbox",
+  glossary: [
+    {
+      term: "Seedbox",
+      definition:
+        "Kiraladığın, uygulamaları hazır gelen ve gün boyu açık duran uzak bilgisayar.",
+    },
+    {
+      term: "Usenet",
+      definition:
+        "Dosyaların küçük parçalar halinde durduğu eski bir paylaşım ağı.",
+    },
+    {
+      term: "NZB",
+      definition:
+        "O parçaların nerede olduğunu yazan küçük liste dosyası.",
+    },
+    {
+      term: "Indexer",
+      definition:
+        "Aradığın filmin veya dizinin indirme listesini bulduğun arama sitesi.",
+      aliases: ["NZBGeek"],
+    },
+    {
+      term: "Hardlink",
+      definition:
+        "Aynı dosyayı kopyalamadan ikinci bir klasörde de gösterme yöntemi.",
+      aliases: ["Hardlinks", "hardlink"],
+    },
+    {
+      term: "Docker Compose",
+      definition:
+        "Birden fazla uygulamayı tek bir ayar dosyasıyla birlikte çalıştırma aracı.",
+    },
+    {
+      term: "NZBGet",
+      definition:
+        "Listeyi alıp parçaları indiren ve tek dosya haline getiren uygulama.",
+    },
+    {
+      term: "Prowlarr",
+      definition:
+        "Arama sitesini bir kez ekleyip diğer uygulamalara dağıtan yönetici.",
+    },
+    {
+      term: "Radarr",
+      definition:
+        "Filmleri takip eden, bulan ve kütüphaneye koyan otomasyon uygulaması.",
+    },
+    {
+      term: "Sonarr",
+      definition:
+        "Dizileri takip eden, bulan ve kütüphaneye koyan otomasyon uygulaması.",
+    },
+    {
+      term: "Ombi",
+      definition:
+        "İstediğin filmi veya diziyi tek yerden söylemeni sağlayan istek ekranı.",
+      aliases: ["Jellyseerr"],
+    },
+    {
+      term: "Jellyfin",
+      definition:
+        "Kütüphaneyi tutan ve filmleri oynatıcılara sunan medya uygulaması.",
+    },
+    {
+      term: "Infuse",
+      definition:
+        "Apple cihazlarda kütüphaneyi açıp izlediğin oynatıcı uygulama.",
+    },
+    {
+      term: "Bazarr",
+      definition:
+        "İnen dosyanın yanına Türkçe altyazı indirmeye yarayan isteğe bağlı uygulama.",
+    },
+    {
+      term: "Tailscale",
+      definition:
+        "Evdeki bilgisayara dışarıdan güvenli bağlanmayı sağlayan özel ağ uygulaması.",
+    },
+  ],
   paths: [
     {
       id: "seedbox",
@@ -222,89 +302,65 @@ export const jellyfinNzbGuide: Guide = {
   sections: [
     {
       id: "genel",
-      title: "Genel bakış ve sözlük",
+      title: "Genel bakış",
       blocks: [
         {
           type: "prose",
-          text: "Bu kurulum kendi Netflix'iniz gibi çalışır. Reklam yok, 4K izleyebilirsiniz. İstediğiniz film ya da diziyi tek yerden ararsınız, sistem onu bulup indirir, adını düzeltir ve kütüphaneye koyar. Siz sadece oynatıcıyı açıp izlersiniz.",
+          text: "Bu rehber, film ve dizilerini tek yerde toplayıp reklamsız izlemen için. İstediğini seçersin, gerisini kurduğun uygulamalar halleder, sen sadece oynatıcıyı açıp izlersin.",
         },
         {
-          type: "image",
-          src: "/images/jellyfin-nzb-akis.png",
-          alt: "Jellyfin ve NZB akışını 7 adımda gösteren 4:5 dikey görsel: Ombi, Radarr ve Sonarr, NZBGeek, NZBGet, Bazarr, Jellyfin ve Infuse",
+          type: "flow",
           caption:
-            "Akışın 7 adımı. Görseldeki Bazarr adımı isteğe bağlıdır; altyazıyı Infuse içinden de seçebilirsiniz.",
-          width: 1080,
-          height: 1350,
+            "Bir kutuya tıkla. Altyazı için Bazarr isteğe bağlıdır; Infuse içinden de altyazı seçebilirsin.",
+          nodes: [
+            {
+              id: "ombi",
+              title: "Ombi",
+              explanation:
+                "İstediğin filmi veya diziyi buradan söylersin. İstek, arkadaki uygulamalara kendiliğinden gider.",
+            },
+            {
+              id: "arr",
+              title: "Radarr / Sonarr",
+              explanation:
+                "Radarr filmleri, Sonarr dizileri takip eder. Uygun sürümü arar ve indirmeyi başlatır.",
+            },
+            {
+              id: "search",
+              title: "Prowlarr & NZBGeek",
+              explanation:
+                "Prowlarr, NZBGeek gibi arama sitelerini tek yerden bağlar. Böylece içerik listesi bulunur.",
+            },
+            {
+              id: "nzbget",
+              title: "NZBGet",
+              explanation:
+                "Bulunan listeyi alır, dosyayı indirir ve izlenebilir hale getirir.",
+            },
+            {
+              id: "library",
+              title: "Kütüphane",
+              explanation:
+                "İnen dosya adı düzeltilir ve kütüphane klasörüne konur. İstersen Bazarr yanına altyazı ekler.",
+              badge: "Bazarr isteğe bağlı",
+            },
+            {
+              id: "jellyfin",
+              title: "Jellyfin",
+              explanation:
+                "Kütüphaneyi afişleri ve bilgileriyle gösterir. Oynatıcılar buradan bağlanır.",
+            },
+            {
+              id: "infuse",
+              title: "Infuse",
+              explanation:
+                "Apple cihazda Infuse, diğer cihazlarda Jellyfin uygulaması ile izlersin.",
+            },
+          ],
         },
         {
           type: "prose",
-          text: "Parçaların adları ilk başta karışık gelebilir. Her biri tek bir iş yapıyor:",
-        },
-        {
-          type: "glossary",
-          items: [
-            {
-              term: "Seedbox",
-              definition:
-                "Kiraladığınız, uygulamaları hazır gelen ve 7/24 açık duran sunucu. Filmler ve diziler burada durur.",
-            },
-            {
-              term: "Ev sunucusu",
-              definition:
-                "Aynı işi evdeki eski bir PC, laptop ya da mini PC'nin yapması. Kira yok, elektrik ve internet sizde.",
-            },
-            {
-              term: "Usenet",
-              definition:
-                "Dosyaların küçük parçalar halinde durduğu eski bir paylaşım ağı. İndirmek için bir sağlayıcıya üye olursunuz.",
-            },
-            {
-              term: "NZB",
-              definition:
-                "O parçaların nerede olduğunu yazan küçük liste dosyası. Torrent dosyasının Usenet karşılığı gibi.",
-            },
-            {
-              term: "Indexer (NZBGeek)",
-              definition:
-                "Aradığınız film ya da dizinin NZB dosyasını bulduğunuz arama sitesi.",
-            },
-            {
-              term: "İndirme istemcisi (NZBGet)",
-              definition:
-                "NZB'yi alır, parçaları Usenet sağlayıcısından indirir ve tek dosya halinde birleştirir.",
-            },
-            {
-              term: "Indexer yöneticisi (Prowlarr)",
-              definition:
-                "Indexer'ı bir kez ekleyip Radarr ve Sonarr'a dağıtır. Sonradan değişiklik tek yerden yapılır.",
-            },
-            {
-              term: "Otomasyon (Radarr, Sonarr)",
-              definition:
-                "Radarr filmleri, Sonarr dizileri takip eder. Uygun sürümü bulur, indirtir, adını düzeltip kütüphaneye koyar.",
-            },
-            {
-              term: "İstek arayüzü (Ombi / Jellyseerr)",
-              definition:
-                '"Şu filmi istiyorum" dediğiniz ekran. İsteği Radarr ya da Sonarr\'a iletir.',
-            },
-            {
-              term: "Medya sunucusu (Jellyfin)",
-              definition:
-                "Kütüphaneyi tutar, afiş ve bilgileri ekler, oynatıcılara sunar.",
-            },
-            {
-              term: "Oynatıcı (Infuse / Jellyfin uygulaması)",
-              definition:
-                "İzlediğiniz uygulama. Apple cihazlarda Infuse, diğerlerinde Jellyfin uygulaması ya da tarayıcı.",
-            },
-            {
-              term: "Altyazı (isteğe bağlı, Bazarr)",
-              definition:
-                "İnen dosyanın yanına Türkçe altyazı indirir. Şart değil; Infuse içinden OpenSubtitles ile de altyazı seçilebilir.",
-            },
-          ],
+          text: "Kutulara tıklayarak her parçanın ne işe yaradığını görebilirsin. Teknik bir ad geçince üstüne gelmen yeterli; kısa bir açıklama çıkar.",
         },
       ],
     },
@@ -430,17 +486,22 @@ export const jellyfinNzbGuide: Guide = {
       id: "kurulum",
       title: "Adım adım kurulum",
       caption:
-        "Adım 0'dan Adım 8'e sırayla gidin. Kutular tarayıcınızda saklanır. Adım 2'den sonrası iki yolda da aynıdır; klasör adları biraz farklı olabilir.",
+        "Adım 0'dan Adım 8'e sırayla git. Kutular tarayıcında saklanır. Adım 2'den sonrası iki yolda da aynıdır; klasör adları biraz farklı olabilir.",
       blocks: [
         {
           type: "prose",
-          text: "İlk gün her şeyi bağlamaya çalışmayın. Önce Jellyfin'i kurup elle bir film koyun, oynatıcıdan açıldığını görün. Sonra NZBGet'i, ardından Sonarr ve Radarr'ı bağlayın. Ombi ile Bazarr en sona kalsın.",
+          text: "İlk gün her şeyi birden bağlamaya çalışma. Önce izleme uygulamasını kurup elle bir film koy, açıldığını gör. Sonraki adımlarda indirme ve istek parçalarını tek tek ekle.",
         },
       ],
     },
     {
       id: "adim-0",
       title: "Adım 0: Ön hazırlık ve hesaplar",
+      stepNumber: 0,
+      icon: "list",
+      estimatedMinutes: 10,
+      tip: "Hesap bilgilerini bir yere not et. Sonraki adımlarda aynı adres ve anahtarlar tekrar sorulacak.",
+      why: "İndirme ve arama hesapları olmadan diğer uygulamalar boş kalır. Önce bunları hazırlamak sonraki adımları kısaltır.",
       blocks: [
         {
           type: "checklist",
@@ -468,6 +529,11 @@ export const jellyfinNzbGuide: Guide = {
     {
       id: "adim-1",
       title: "Adım 1: Uygulamaların kurulması",
+      stepNumber: 1,
+      icon: "settings",
+      estimatedMinutes: 15,
+      tip: "Önce Jellyfin'i açıp elle bir film koy. Oynatıcıdan açıldığını görünce diğer uygulamalara geç.",
+      why: "Uygulamalar ayakta değilse sonraki ayar ekranları hiç açılmaz. Bu adım bütün zincirin temelidir.",
       blocks: [
         {
           type: "prose",
@@ -558,6 +624,11 @@ export const jellyfinNzbGuide: Guide = {
     {
       id: "adim-2",
       title: "Adım 2: NZBGet ayarları",
+      stepNumber: 2,
+      icon: "download",
+      estimatedMinutes: 8,
+      tip: "Klasör adları seedbox'ta farklı olabilir. Önemli olan tüm uygulamaların aynı diski görmesi.",
+      why: "NZBGet doğru klasörlere yazmazsa film iner ama kütüphaneye geçemez.",
       blocks: [
         {
           type: "checklist",
@@ -598,6 +669,11 @@ export const jellyfinNzbGuide: Guide = {
     {
       id: "adim-3",
       title: "Adım 3: Prowlarr ile indexer bağlama",
+      stepNumber: 3,
+      icon: "search",
+      estimatedMinutes: 6,
+      tip: "Indexer'ı yalnızca Prowlarr'a ekle. Radarr ve Sonarr onu kendisi alır.",
+      why: "Arama sitesi bağlı değilse sistem hangi dosyayı indireceğini bilemez.",
       blocks: [
         {
           type: "checklist",
@@ -633,6 +709,11 @@ export const jellyfinNzbGuide: Guide = {
     {
       id: "adim-4",
       title: "Adım 4: Radarr (filmler) ve Sonarr (diziler)",
+      stepNumber: 4,
+      icon: "film",
+      estimatedMinutes: 12,
+      tip: "Aynı ayarları önce Radarr'da, sonra Sonarr'da tekrarla. İkisi ayrı uygulamadır.",
+      why: "Bu iki uygulama isteği alır, indirir, dosya adını düzeltir ve kütüphaneye koyar.",
       blocks: [
         {
           type: "prose",
@@ -680,6 +761,11 @@ export const jellyfinNzbGuide: Guide = {
     {
       id: "adim-5",
       title: "Adım 5: Jellyfin kütüphaneleri ve altyazı",
+      stepNumber: 5,
+      icon: "library",
+      estimatedMinutes: 8,
+      tip: "Kütüphane klasörü olarak Radarr ve Sonarr'ın kaydettiği klasörleri seç.",
+      why: "Jellyfin dosyayı görmezse oynatıcıda afiş ve oynat tuşu çıkmaz.",
       blocks: [
         {
           type: "checklist",
@@ -711,6 +797,11 @@ export const jellyfinNzbGuide: Guide = {
     {
       id: "adim-6",
       title: "Adım 6: Ombi (veya Jellyseerr) ile tek tıkla istek",
+      stepNumber: 6,
+      icon: "book",
+      estimatedMinutes: 6,
+      tip: "Kendi isteklerin için otomatik onayı aç. Böylece her seferinde onay beklemezsin.",
+      why: "İstek ekranı olmazsa her filmi Radarr veya Sonarr içinden tek tek eklemen gerekir.",
       blocks: [
         {
           type: "checklist",
@@ -738,6 +829,11 @@ export const jellyfinNzbGuide: Guide = {
     {
       id: "adim-7",
       title: "Adım 7: İzleme cihazı ve disk yönetimi",
+      stepNumber: 7,
+      icon: "play",
+      estimatedMinutes: 5,
+      tip: "Apple cihazda Infuse, diğerlerinde Jellyfin uygulaması yeter. İkisini birden kurmak şart değil.",
+      why: "Kurulumun amacı izlemek. Oynatıcı bağlanmadan önceki adımlar yarım kalır.",
       blocks: [
         {
           type: "checklist",
@@ -771,6 +867,11 @@ export const jellyfinNzbGuide: Guide = {
     {
       id: "adim-8",
       title: "Adım 8: İlk uçtan uca test ve sık sorunlar",
+      stepNumber: 8,
+      icon: "check",
+      estimatedMinutes: 8,
+      tip: "Önce bir film, sonra bir dizi iste. İkisi de oynuyorsa kurulum tamamdır.",
+      why: "Uçtan uca test, zincirdeki kopuk halkayı tek tek aramak yerine bir bakışta gösterir.",
       blocks: [
         {
           type: "checklist",

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { getGuide } from "../../data/guides";
+import { sectionChecklistItems } from "../../lib/guides";
 
 const route = useRoute();
 const slug = computed(() => String(route.params.slug || ""));
@@ -28,15 +29,44 @@ useSeoMeta({
   twitterCard: "summary_large_image",
 });
 
-const toc = current.sections.map((section) => ({
-  id: section.id,
-  title: section.title,
-}));
+const toc = computed(() =>
+  current.sections.map((section) => {
+    const items = sectionChecklistItems(
+      current,
+      section.id,
+      progress.pathId.value,
+    );
+    const tracked = items.length > 0;
+    const complete =
+      tracked && items.every((item) => progress.checked.value[item.id]);
+    return {
+      id: section.id,
+      title: section.title,
+      tracked,
+      complete: progress.hydrated.value ? complete : false,
+    };
+  }),
+);
 </script>
 
 <template>
   <article v-if="guide">
-    <p class="text-sm text-[var(--muted)]">
+    <div class="guide-progress-sticky">
+      <GuideProgressBar
+        :done="progress.doneCount.value"
+        :total="progress.totalCount.value"
+        :remaining-minutes="progress.remaining.value"
+        :completed-steps="progress.doneSteps.value"
+        :total-steps="progress.totalSteps.value"
+        :hydrated="progress.hydrated.value"
+        :reset-armed="progress.resetArmed.value"
+        @reset="progress.requestReset"
+        @confirm="progress.confirmReset"
+        @cancel="progress.cancelReset"
+      />
+    </div>
+
+    <p class="mt-8 text-sm text-[var(--muted)]">
       <NuxtLink to="/" class="hover:text-[var(--ink)]">how2</NuxtLink>
       <span> / {{ guide.slug }}</span>
     </p>
@@ -54,18 +84,10 @@ const toc = current.sections.map((section) => ({
         :model-value="progress.pathId.value"
         @update:model-value="progress.setPath"
       />
-      <GuideProgress
-        :done="progress.doneCount.value"
-        :total="progress.totalCount.value"
-        :reset-armed="progress.resetArmed.value"
-        @reset="progress.requestReset"
-        @confirm="progress.confirmReset"
-        @cancel="progress.cancelReset"
-      />
     </div>
 
     <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside class="min-w-0 lg:sticky lg:top-24 lg:self-start">
+      <aside class="min-w-0 lg:sticky lg:top-36 lg:self-start">
         <GuideToc :items="toc" />
       </aside>
       <div class="min-w-0">
@@ -74,6 +96,7 @@ const toc = current.sections.map((section) => ({
           :path-id="progress.pathId.value"
           :checked="progress.checked.value"
           @toggle="progress.toggleItem"
+          @toggle-section="progress.toggleSection"
           @update:path-id="progress.setPath"
         />
       </div>

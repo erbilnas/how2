@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { ChecklistItem, PathId } from "../../data/guides/types";
+import type { ChecklistItem, GlossaryTerm, PathId } from "../../data/guides/types";
 import { itemVisible } from "../../lib/guides";
 
 const props = defineProps<{
   items: ChecklistItem[];
   pathId: PathId;
   checked: Record<string, boolean>;
+  glossary?: GlossaryTerm[];
 }>();
 
 const emit = defineEmits<{
@@ -29,7 +30,9 @@ const visible = computed(() =>
           :checked="Boolean(checked[item.id])"
           @change="emit('toggle', item.id)"
         >
-        <span class="guide-prose text-[0.98rem] leading-6">{{ item.text }}</span>
+        <span class="guide-prose text-[0.98rem] leading-6">
+          <GuideRichText :text="item.text" :glossary="glossary" />
+        </span>
       </label>
     </li>
   </ul>

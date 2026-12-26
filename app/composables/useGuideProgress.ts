@@ -1,5 +1,10 @@
 import type { Guide, PathId } from "../../data/guides/types";
-import { visibleChecklistItems } from "../../lib/guides";
+import { sectionChecklistItems, visibleChecklistItems } from "../../lib/guides";
+import {
+  completedStepCount,
+  guideStepProgress,
+  remainingMinutes,
+} from "../../lib/progress";
 
 function pathKey(slug: string) {
   return `how2:path:${slug}`;
@@ -26,6 +31,12 @@ export function useGuideProgress(guide: Guide) {
   const selectedPath = computed(
     () => guide.paths.find((path) => path.id === pathId.value) ?? guide.paths[0],
   );
+  const steps = computed(() =>
+    guideStepProgress(guide, pathId.value, checked.value),
+  );
+  const remaining = computed(() => remainingMinutes(steps.value));
+  const doneSteps = computed(() => completedStepCount(steps.value));
+  const totalSteps = computed(() => steps.value.length);
 
   function persist() {
     if (!import.meta.client || !hydrated.value) return;
@@ -41,6 +52,16 @@ export function useGuideProgress(guide: Guide) {
 
   function toggleItem(id: string) {
     checked.value = { ...checked.value, [id]: !checked.value[id] };
+    persist();
+  }
+
+  function toggleSection(sectionId: string) {
+    const items = sectionChecklistItems(guide, sectionId, pathId.value);
+    if (items.length === 0) return;
+    const complete = items.every((item) => checked.value[item.id]);
+    const next = { ...checked.value };
+    for (const item of items) next[item.id] = !complete;
+    checked.value = next;
     persist();
   }
 
@@ -82,9 +103,14 @@ export function useGuideProgress(guide: Guide) {
     visibleItems,
     doneCount,
     totalCount,
+    remaining,
+    doneSteps,
+    totalSteps,
+    hydrated,
     resetArmed,
     setPath,
     toggleItem,
+    toggleSection,
     requestReset,
     cancelReset,
     confirmReset,

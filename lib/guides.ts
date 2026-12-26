@@ -63,8 +63,20 @@ export function collectGuideText(guide: Guide): string {
       chunks.push(row.name, row.cheapest, row.adFree, row.uhd);
     }
   }
+  if (guide.glossary) {
+    for (const item of guide.glossary) {
+      chunks.push(item.term, item.definition, ...(item.aliases ?? []));
+    }
+  }
   for (const section of guide.sections) {
-    chunks.push(section.id, section.title, section.caption ?? "");
+    chunks.push(
+      section.id,
+      section.title,
+      section.caption ?? "",
+      section.tip ?? "",
+      section.why ?? "",
+      section.icon ?? "",
+    );
     for (const block of section.blocks) {
       switch (block.type) {
         case "prose":
@@ -87,6 +99,15 @@ export function collectGuideText(guide: Guide): string {
           break;
         case "calculator":
         case "pathSummary":
+          break;
+        case "flow":
+          chunks.push(block.caption ?? "");
+          for (const node of block.nodes) {
+            chunks.push(node.id, node.title, node.explanation, node.badge ?? "");
+          }
+          break;
+        case "callout":
+          chunks.push(block.kind, block.text);
           break;
         default: {
           const exhaustive: never = block;

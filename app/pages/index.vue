@@ -2,9 +2,9 @@
 import { guides, upcomingGuides } from "../../data/guides";
 
 const config = useRuntimeConfig();
-const title = "how2: kendi sunucu rehberleri";
+const title = "Adım adım kurulum rehberleri";
 const description =
-  "Kendi sunucunuzu kurmak için sade, etkileşimli rehberler. İlk rehber: Jellyfin + NZB.";
+  "Teknik terimlere boğulmadan, tek tek işaretleyerek tamamlayabileceğin uygulamalı rehberler.";
 
 useSeoMeta({
   title,
@@ -22,11 +22,10 @@ useSeoMeta({
   <div>
     <p class="text-sm text-[var(--muted)]">how2.erbilnas.com</p>
     <h1 class="font-display mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
-      Kendi sunucunuzu kurmak için sade rehberler
+      Adım adım kurulum rehberleri
     </h1>
     <p class="guide-prose mt-5 max-w-2xl text-[var(--muted)]">
-      Her rehberde yol seçici, kalıcı kontrol listesi, kopyalanabilir ayarlar ve maliyet hesabı var.
-      Teknik geçmişiniz olmasa da adım adım ilerleyebilirsiniz.
+      Teknik terimlere boğulmadan, tek tek işaretleyerek tamamlayabileceğin uygulamalı rehberler.
     </p>
 
     <section class="mt-12">

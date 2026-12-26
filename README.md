@@ -2,7 +2,7 @@
 
 Interactive self-hosted setup guides at [how2.erbilnas.com](https://how2.erbilnas.com).
 
-The site is a Nuxt 4 app. Each public guide is a typed definition under `data/guides/`. Adding a future guide such as `/teslamate` means adding `data/guides/<slug>.ts` and registering it in `data/guides/index.ts`. Layout, path selection, checklists, copy buttons, and the cost calculator stay shared.
+The site is a Nuxt 4 app. Each public guide is a typed definition under `data/guides/`. Adding a future guide such as `/teslamate` means adding `data/guides/<slug>.ts` and registering it in `data/guides/index.ts`. Layout, path selection, checklists, progress, glossary tooltips, highlighted code, flow diagrams, and the cost calculator stay shared.
 
 ## Local development
 
