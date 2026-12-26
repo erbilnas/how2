@@ -1,19 +1,15 @@
+import { homeAssistantGuide } from "./home-assistant";
 import { jellyfinNzbGuide } from "./jellyfin-nzb";
+import { teslamateGuide } from "./teslamate";
 import type { Guide, UpcomingGuide } from "./types";
 
-export const guides: Guide[] = [jellyfinNzbGuide];
+export const guides: Guide[] = [
+  jellyfinNzbGuide,
+  teslamateGuide,
+  homeAssistantGuide,
+];
 
 export const upcomingGuides: UpcomingGuide[] = [
-  {
-    slug: "teslamate",
-    title: "TeslaMate",
-    summary: "Tesla verilerini kendi sunucunuzda tutmak için planlanan rehber.",
-  },
-  {
-    slug: "home-assistant",
-    title: "Home Assistant",
-    summary: "Ev otomasyonunu kendi cihazınızda toplamak için planlanan rehber.",
-  },
   {
     slug: "self-hosted-ai",
     title: "Self-Hosted AI",

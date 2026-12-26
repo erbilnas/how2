@@ -22,6 +22,18 @@ const nodeIcons: Record<string, string> = {
   library: "library",
   jellyfin: "play",
   infuse: "play",
+  tesla: "car",
+  teslamate: "settings",
+  postgres: "database",
+  grafana: "library",
+  browser: "phone",
+  mqtt: "radio",
+  devices: "wifi",
+  network: "radio",
+  hass: "home",
+  automations: "play",
+  phone: "phone",
+  remote: "key",
 };
 
 function select(id: string) {

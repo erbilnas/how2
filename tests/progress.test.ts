@@ -86,4 +86,15 @@ describe("progress helpers", () => {
     expect(after[0]?.complete).toBe(true);
     expect(remainingMinutes(after)).toBe(totalMinutes - (first.estimatedMinutes ?? 0));
   });
+
+  test("teslamate and home assistant steps report remaining minutes", () => {
+    for (const slug of ["teslamate", "home-assistant"] as const) {
+      const guide = getGuide(slug);
+      expect(guide).toBeDefined();
+      if (!guide) continue;
+      const empty = guideStepProgress(guide, guide.defaultPathId, {});
+      expect(empty.length).toBe(8);
+      expect(remainingMinutes(empty)).toBeGreaterThan(0);
+    }
+  });
 });

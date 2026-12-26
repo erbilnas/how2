@@ -43,16 +43,16 @@ function guideSteps(guide: (typeof guides)[number]) {
 
     <section class="mt-12">
       <h2 class="text-2xl font-bold">Yayındaki rehberler</h2>
-      <ul class="mt-5 space-y-4">
-        <li v-for="guide in guides" :key="guide.slug">
+      <ul class="live-grid mt-5 grid items-stretch gap-4 md:grid-cols-3">
+        <li v-for="guide in guides" :key="guide.slug" class="min-w-0">
           <NuxtLink :to="`/${guide.slug}`" class="guide-card">
             <div class="flex flex-wrap gap-2">
               <span class="pill">Kurulum</span>
               <span class="pill">{{ guideMinutes(guide) }} dk</span>
               <span class="pill">{{ guideSteps(guide) }} adım</span>
             </div>
-            <h3 class="mt-4 text-2xl font-bold">{{ guide.title }}</h3>
-            <p class="mt-2 max-w-2xl text-[var(--ink-secondary)]">{{ guide.summary }}</p>
+            <h3 class="mt-4 text-xl font-bold sm:text-2xl">{{ guide.title }}</h3>
+            <p class="mt-2 text-[var(--ink-secondary)]">{{ guide.summary }}</p>
             <p class="guide-card-cta">Rehbere başla -></p>
           </NuxtLink>
         </li>
@@ -64,7 +64,7 @@ function guideSteps(guide: (typeof guides)[number]) {
       <p class="mt-2 text-sm text-[var(--ink-secondary)]">
         Bu konular planlandı. Henüz açılmadıkları için bağlantı yok.
       </p>
-      <ul class="upcoming-grid mt-5 grid items-stretch gap-3 sm:grid-cols-3">
+      <ul class="upcoming-grid mt-5 grid max-w-md items-stretch gap-3">
         <li
           v-for="item in upcomingGuides"
           :key="item.slug"
@@ -100,7 +100,9 @@ function guideSteps(guide: (typeof guides)[number]) {
 }
 
 .guide-card {
-  display: block;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
   border: 1px solid var(--border);
   border-radius: 1rem;
   background: var(--surface);
@@ -112,6 +114,10 @@ function guideSteps(guide: (typeof guides)[number]) {
     box-shadow 160ms ease;
 }
 
+.guide-card h3 {
+  min-height: 2.6em;
+}
+
 .guide-card:hover {
   transform: translateY(-3px);
   border-color: var(--accent);
@@ -119,7 +125,8 @@ function guideSteps(guide: (typeof guides)[number]) {
 }
 
 .guide-card-cta {
-  margin-top: 1.1rem;
+  margin-top: auto;
+  padding-top: 1.1rem;
   color: var(--accent-ink);
   font-weight: 700;
 }
