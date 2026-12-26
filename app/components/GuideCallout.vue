@@ -25,9 +25,10 @@ defineProps<{
 
 <style scoped>
 .guide-callout {
-  border-radius: 0.75rem;
-  padding: 0.9rem 1rem;
-  background: var(--panel);
+  border-radius: 0.9rem;
+  padding: 0.95rem 1.05rem 1rem 1.1rem;
+  border: 1px solid transparent;
+  border-left-width: 4px;
 }
 
 .guide-callout-label {
@@ -35,10 +36,26 @@ defineProps<{
   align-items: center;
   gap: 0.4rem;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.guide-callout-tip {
+  background: var(--tip-soft);
+  border-color: var(--tip-border);
+  border-left-color: var(--tip);
+}
+
+.guide-callout-tip .guide-callout-label {
+  color: var(--tip-ink);
 }
 
 .guide-callout-why {
-  background: color-mix(in srgb, var(--panel) 70%, var(--paper));
+  background: var(--why-soft);
+  border-color: var(--why-border);
+  border-left-color: var(--why);
+}
+
+.guide-callout-why .guide-callout-label {
+  color: var(--why-ink);
 }
 </style>

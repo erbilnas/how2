@@ -16,50 +16,119 @@ useSeoMeta({
   ogImage: `${config.public.siteUrl}/images/jellyfin-nzb-akis.png`,
   twitterCard: "summary_large_image",
 });
+
+function guideMinutes(guide: (typeof guides)[number]) {
+  return guide.sections.reduce(
+    (sum, section) => sum + Math.max(0, section.estimatedMinutes ?? 0),
+    0,
+  );
+}
+
+function guideSteps(guide: (typeof guides)[number]) {
+  return guide.sections.filter((section) => section.stepNumber != null).length;
+}
 </script>
 
 <template>
   <div>
-    <p class="text-sm text-[var(--muted)]">how2.erbilnas.com</p>
-    <h1 class="font-display mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
-      Adım adım kurulum rehberleri
-    </h1>
-    <p class="guide-prose mt-5 max-w-2xl text-[var(--muted)]">
-      Teknik terimlere boğulmadan, tek tek işaretleyerek tamamlayabileceğin uygulamalı rehberler.
-    </p>
+    <section class="home-hero">
+      <p class="text-sm font-medium text-[var(--ink-secondary)]">how2.erbilnas.com</p>
+      <h1 class="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">
+        Adım adım kurulum rehberleri
+      </h1>
+      <p class="guide-prose mt-5 max-w-2xl text-[var(--ink-secondary)]">
+        Teknik terimlere boğulmadan, tek tek işaretleyerek tamamlayabileceğin uygulamalı rehberler.
+      </p>
+    </section>
 
     <section class="mt-12">
-      <h2 class="font-display text-2xl font-semibold">Yayındaki rehberler</h2>
+      <h2 class="text-2xl font-bold">Yayındaki rehberler</h2>
       <ul class="mt-5 space-y-4">
         <li v-for="guide in guides" :key="guide.slug">
-          <NuxtLink
-            :to="`/${guide.slug}`"
-            class="block rounded-xl bg-[var(--panel)] px-5 py-5 hover:opacity-90"
-          >
-            <p class="text-sm text-[var(--muted)]">/{{ guide.slug }}</p>
-            <h3 class="font-display mt-1 text-2xl">{{ guide.title }}</h3>
-            <p class="mt-2 max-w-2xl text-[var(--muted)]">{{ guide.summary }}</p>
+          <NuxtLink :to="`/${guide.slug}`" class="guide-card">
+            <div class="flex flex-wrap gap-2">
+              <span class="pill">Kurulum</span>
+              <span class="pill">{{ guideMinutes(guide) }} dk</span>
+              <span class="pill">{{ guideSteps(guide) }} adım</span>
+            </div>
+            <h3 class="mt-4 text-2xl font-bold">{{ guide.title }}</h3>
+            <p class="mt-2 max-w-2xl text-[var(--ink-secondary)]">{{ guide.summary }}</p>
+            <p class="guide-card-cta">Rehbere başla -></p>
           </NuxtLink>
         </li>
       </ul>
     </section>
 
     <section class="mt-14">
-      <h2 class="font-display text-2xl font-semibold">Yakında</h2>
-      <p class="mt-2 text-sm text-[var(--muted)]">
+      <h2 class="text-2xl font-bold">Yakında</h2>
+      <p class="mt-2 text-sm text-[var(--ink-secondary)]">
         Bu konular planlandı. Henüz açılmadıkları için bağlantı yok.
       </p>
       <ul class="mt-5 grid gap-3 sm:grid-cols-3">
         <li
           v-for="item in upcomingGuides"
           :key="item.slug"
-          class="rounded-xl border border-[var(--line)] px-4 py-4"
+          class="upcoming-card"
         >
-          <p class="text-xs text-[var(--muted)]">Yakında</p>
-          <h3 class="mt-1 font-medium">{{ item.title }}</h3>
-          <p class="mt-2 text-sm text-[var(--muted)]">{{ item.summary }}</p>
+          <p class="pill">Yakında</p>
+          <h3 class="mt-3 font-semibold">{{ item.title }}</h3>
+          <p class="mt-2 text-sm text-[var(--ink-secondary)]">{{ item.summary }}</p>
         </li>
       </ul>
     </section>
   </div>
 </template>
+
+<style scoped>
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 10%, transparent) 1px, transparent 0)
+      0 0 / 18px 18px,
+    var(--surface);
+  box-shadow: var(--shadow-card);
+  padding: 2rem 1.35rem 2.15rem;
+}
+
+@media (min-width: 640px) {
+  .home-hero {
+    padding: 2.6rem 2.2rem 2.7rem;
+  }
+}
+
+.guide-card {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  padding: 1.4rem 1.35rem 1.45rem;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.guide-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-float);
+}
+
+.guide-card-cta {
+  margin-top: 1.1rem;
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.upcoming-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  padding: 1.1rem 1.05rem 1.15rem;
+  box-shadow: var(--shadow-card);
+}
+</style>

@@ -18,19 +18,19 @@ function goHome() {
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col bg-[var(--paper)] text-[var(--ink)]">
+  <div class="flex min-h-dvh flex-col bg-[var(--canvas)] text-[var(--ink)]">
     <SiteHeader />
     <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-24 sm:px-8">
-      <p class="text-sm text-[var(--muted)]">{{ error?.statusCode || 500 }}</p>
-      <h1 class="font-display mt-3 text-3xl font-semibold tracking-tight">
+      <p class="text-sm text-[var(--ink-secondary)]">{{ error?.statusCode || 500 }}</p>
+      <h1 class="mt-3 text-3xl font-extrabold tracking-tight">
         {{ title }}
       </h1>
-      <p class="mt-4 text-[var(--muted)]">
+      <p class="mt-4 text-[var(--ink-secondary)]">
         Aradığınız rehber yok ya da adres yanlış yazılmış olabilir.
       </p>
       <button
         type="button"
-        class="mt-8 w-fit rounded-md bg-[var(--ink)] px-4 py-2.5 text-sm font-medium text-[var(--paper)]"
+        class="mt-8 w-fit rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)]"
         @click="goHome"
       >
         Ana sayfaya dön

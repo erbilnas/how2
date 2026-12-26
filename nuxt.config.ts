@@ -26,10 +26,26 @@ export default defineNuxtConfig({
           content:
             "Teknik terimlere boğulmadan, tek tek işaretleyerek tamamlayabileceğin uygulamalı rehberler.",
         },
-        { name: "theme-color", content: "#f7f5f2" },
+        { name: "theme-color", content: "#faf9f6" },
         { name: "color-scheme", content: "light dark" },
       ],
-      link: [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }],
+      link: [
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        {
+          rel: "preload",
+          href: "/fonts/plus-jakarta-sans-latin.woff2",
+          as: "font",
+          type: "font/woff2",
+          crossorigin: "anonymous",
+        },
+        {
+          rel: "preload",
+          href: "/fonts/plus-jakarta-sans-latin-ext.woff2",
+          as: "font",
+          type: "font/woff2",
+          crossorigin: "anonymous",
+        },
+      ],
     },
   },
 

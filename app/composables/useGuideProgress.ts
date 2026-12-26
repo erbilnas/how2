@@ -3,7 +3,7 @@ import { sectionChecklistItems, visibleChecklistItems } from "../../lib/guides";
 import {
   completedStepCount,
   guideStepProgress,
-  remainingMinutes,
+  remainingMinutesPartial,
 } from "../../lib/progress";
 
 function pathKey(slug: string) {
@@ -34,7 +34,7 @@ export function useGuideProgress(guide: Guide) {
   const steps = computed(() =>
     guideStepProgress(guide, pathId.value, checked.value),
   );
-  const remaining = computed(() => remainingMinutes(steps.value));
+  const remaining = computed(() => remainingMinutesPartial(steps.value));
   const doneSteps = computed(() => completedStepCount(steps.value));
   const totalSteps = computed(() => steps.value.length);
 

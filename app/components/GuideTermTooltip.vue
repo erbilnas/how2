@@ -2,7 +2,7 @@
 import { Info } from "lucide-vue-next";
 import { clampPopoverLeft } from "../../lib/popover";
 
-const props = defineProps<{
+defineProps<{
   term: string;
   definition: string;
 }>();
@@ -147,25 +147,27 @@ onBeforeUnmount(() => {
   font: inherit;
   cursor: help;
   text-decoration: underline dotted;
+  text-decoration-color: var(--accent);
   text-underline-offset: 0.18em;
 }
 
 .guide-term-icon {
   flex-shrink: 0;
   translate: 0 0.05em;
-  color: var(--muted);
+  color: var(--accent-ink);
 }
 
 .guide-term-popover {
   z-index: 40;
   display: block;
   width: min(18rem, calc(100vw - 24px));
-  padding: 0.65rem 0.75rem;
-  border-radius: 0.5rem;
-  background: var(--ink);
-  color: var(--paper);
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  color: var(--ink);
   font-size: 0.875rem;
-  line-height: 1.45;
-  box-shadow: 0 1px 2px rgb(20 20 20 / 0.18);
+  line-height: 1.5;
+  box-shadow: var(--shadow-float);
 }
 </style>

@@ -28,6 +28,25 @@ export function remainingMinutes(
   }, 0);
 }
 
+export function remainingMinutesPartial(
+  steps: {
+    estimatedMinutes?: number;
+    complete: boolean;
+    done?: number;
+    total?: number;
+  }[],
+): number {
+  const leftover = steps.reduce((sum, step) => {
+    if (step.complete) return sum;
+    const estimate = Math.max(0, step.estimatedMinutes ?? 0);
+    const total = step.total ?? 0;
+    const done = Math.min(Math.max(0, step.done ?? 0), total);
+    if (total <= 0) return sum + estimate;
+    return sum + estimate * ((total - done) / total);
+  }, 0);
+  return Math.round(leftover);
+}
+
 export function formatRemainingTime(minutes: number): string {
   if (minutes <= 0) return "Bitti";
   if (minutes < 60) return `yaklaşık ${minutes} dk`;

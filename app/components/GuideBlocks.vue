@@ -61,14 +61,14 @@ function assertNever(block: never): never {
           :height="block.height"
           class="h-auto w-full"
         >
-        <figcaption class="mt-3 text-sm text-[var(--muted)]">
+        <figcaption class="mt-3 text-sm text-[var(--ink-secondary)]">
           {{ block.caption }}
         </figcaption>
       </figure>
       <dl v-else-if="block.type === 'glossary'" class="space-y-4">
         <div v-for="item in block.items" :key="item.term">
           <dt class="font-medium">{{ item.term }}</dt>
-          <dd class="mt-1 text-[var(--muted)]">{{ item.definition }}</dd>
+          <dd class="mt-1 text-[var(--ink-secondary)]">{{ item.definition }}</dd>
         </div>
       </dl>
       <CostCalculator
@@ -85,9 +85,9 @@ function assertNever(block: never): never {
         <div
           v-for="row in selectedPath.summary"
           :key="row.label"
-          class="rounded-lg bg-[var(--panel)] px-4 py-3"
+          class="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3"
         >
-          <dt class="text-sm text-[var(--muted)]">{{ row.label }}</dt>
+          <dt class="text-sm text-[var(--ink-secondary)]">{{ row.label }}</dt>
           <dd class="mt-1">{{ row.value }}</dd>
         </div>
       </dl>

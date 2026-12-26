@@ -8,6 +8,7 @@ import {
   isChecklistComplete,
   progressPercent,
   remainingMinutes,
+  remainingMinutesPartial,
 } from "../lib/progress";
 
 describe("progress helpers", () => {
@@ -33,6 +34,20 @@ describe("progress helpers", () => {
       ]),
     ).toBe(23);
     expect(remainingMinutes([{ estimatedMinutes: 10, complete: true }])).toBe(0);
+  });
+
+  test("partial remaining time drops as checklist items complete", () => {
+    expect(
+      remainingMinutesPartial([
+        { estimatedMinutes: 10, complete: false, done: 1, total: 2 },
+        { estimatedMinutes: 8, complete: false, done: 0, total: 4 },
+      ]),
+    ).toBe(13);
+    expect(
+      remainingMinutesPartial([
+        { estimatedMinutes: 10, complete: true, done: 2, total: 2 },
+      ]),
+    ).toBe(0);
   });
 
   test("remaining time labels stay dash-free", () => {

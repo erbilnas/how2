@@ -22,33 +22,34 @@ const shownDone = computed(() => (props.hydrated ? props.done : 0));
 const shownSteps = computed(() => (props.hydrated ? props.completedSteps : 0));
 const percent = computed(() => progressPercent(shownDone.value, props.total));
 const remaining = computed(() => props.remainingMinutes);
+const complete = computed(() => props.hydrated && props.total > 0 && shownDone.value >= props.total);
 </script>
 
 <template>
-  <div class="guide-progress-bar">
+  <div class="guide-progress-bar" :class="{ 'is-complete': complete }">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <span class="inline-flex items-center gap-1.5">
+      <p class="flex flex-wrap items-center gap-2 text-sm">
+        <span class="progress-pill">
           <ListChecks :size="15" :stroke-width="1.75" aria-hidden="true" />
           {{ shownDone }} / {{ total }} adım
         </span>
-        <span>{{ formatPercentTr(percent) }}</span>
-        <span class="text-[var(--muted)]">{{ shownSteps }} / {{ totalSteps }} bölüm</span>
-        <span class="inline-flex items-center gap-1.5 text-[var(--muted)]">
+        <span class="progress-pill">{{ formatPercentTr(percent) }}</span>
+        <span class="progress-pill">{{ shownSteps }} / {{ totalSteps }} bölüm</span>
+        <span class="progress-pill">
           <Clock :size="15" :stroke-width="1.75" aria-hidden="true" />
           Kalan süre: {{ formatRemainingTime(remaining) }}
         </span>
       </p>
       <div class="flex items-center gap-2 text-sm">
         <template v-if="resetArmed">
-          <span class="text-[var(--muted)]">İlerleme silinsin mi?</span>
-          <button type="button" class="underline" @click="emit('confirm')">Evet, sıfırla</button>
-          <button type="button" class="text-[var(--muted)]" @click="emit('cancel')">Vazgeç</button>
+          <span class="text-[var(--ink-secondary)]">İlerleme silinsin mi?</span>
+          <button type="button" class="font-semibold text-[var(--accent-ink)]" @click="emit('confirm')">Evet, sıfırla</button>
+          <button type="button" class="text-[var(--ink-secondary)]" @click="emit('cancel')">Vazgeç</button>
         </template>
         <button
           v-else
           type="button"
-          class="text-[var(--muted)] hover:text-[var(--ink)]"
+          class="text-[var(--ink-secondary)] hover:text-[var(--ink)]"
           @click="emit('reset')"
         >
           Sıfırla
@@ -56,7 +57,7 @@ const remaining = computed(() => props.remainingMinutes);
       </div>
     </div>
     <div
-      class="mt-3 h-2 overflow-hidden rounded-full bg-[var(--line)]"
+      class="progress-track"
       role="progressbar"
       :aria-valuenow="shownDone"
       aria-valuemin="0"
@@ -64,7 +65,7 @@ const remaining = computed(() => props.remainingMinutes);
       :aria-valuetext="`${formatPercentTr(percent)} tamamlandı`"
     >
       <div
-        class="guide-progress-fill h-full bg-[var(--accent)]"
+        class="guide-progress-fill"
         :style="{ width: `${percent}%` }"
       />
     </div>
@@ -73,13 +74,50 @@ const remaining = computed(() => props.remainingMinutes);
 
 <style scoped>
 .guide-progress-bar {
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
-  padding: 0.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  padding: 0.85rem 1rem 0.95rem;
+}
+
+.guide-progress-bar.is-complete {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+}
+
+.progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  padding: 0.22rem 0.6rem;
+  font-weight: 600;
+}
+
+.is-complete .progress-pill {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  color: var(--success-ink);
+}
+
+.progress-track {
+  margin-top: 0.75rem;
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-muted);
 }
 
 .guide-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--success-bright));
   transition: width 280ms ease;
+}
+
+.is-complete .guide-progress-fill {
+  background: var(--success-fill);
 }
 
 @media (prefers-reduced-motion: reduce) {

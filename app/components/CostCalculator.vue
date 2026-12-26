@@ -38,11 +38,13 @@ const bars = computed(() => {
     label: selectedPath.value?.label ?? "Bu kurulum",
     value: cost.value.monthlyTry,
     display: formatTry(cost.value.monthlyTry),
+    own: true,
   };
   const streaming = props.calculator.streamingTiers.map((tier) => ({
     label: tier.label,
     value: tier.monthlyTry,
     display: formatTry(tier.monthlyTry),
+    own: false,
   }));
   const max = Math.max(stack.value, ...streaming.map((row) => row.value), 1);
   return [stack, ...streaming].map((row) => ({
@@ -53,13 +55,13 @@ const bars = computed(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
-    <p class="text-sm text-[var(--muted)]">{{ calculator.usdTrySource }}</p>
-    <div class="grid gap-4 sm:grid-cols-3">
+  <div class="cost-calc">
+    <p class="text-sm text-[var(--ink-secondary)]">{{ calculator.usdTrySource }}</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-3">
       <label class="block text-sm">
-        <span class="text-[var(--muted)]">Kurulum yolu</span>
+        <span class="text-[var(--ink-secondary)]">Kurulum yolu</span>
         <select
-          class="mt-2 w-full rounded-md border border-[var(--line)] bg-[var(--paper)] px-3 py-2"
+          class="cost-input"
           :value="pathId"
           @change="emit('update:pathId', ($event.target as HTMLSelectElement).value)"
         >
@@ -73,59 +75,63 @@ const bars = computed(() => {
         <span>Infuse Pro (+{{ calculator.infuseMonthlyTry }} TL/ay)</span>
       </label>
       <label class="block text-sm">
-        <span class="text-[var(--muted)]">USD/TRY kuru</span>
+        <span class="text-[var(--ink-secondary)]">USD/TRY kuru</span>
         <input
           v-model.number="usdTry"
           type="number"
           min="1"
           step="0.01"
-          class="mt-2 w-full rounded-md border border-[var(--line)] bg-[var(--paper)] px-3 py-2"
+          class="cost-input"
         >
       </label>
     </div>
 
-    <dl class="grid gap-3 sm:grid-cols-2">
-      <div class="rounded-lg bg-[var(--panel)] px-4 py-3">
-        <dt class="text-sm text-[var(--muted)]">Tahmini kurulum süresi</dt>
-        <dd class="mt-1 text-lg">
+    <dl class="mt-5 grid gap-3 sm:grid-cols-2">
+      <div class="cost-metric">
+        <dt>Tahmini kurulum süresi</dt>
+        <dd>
           {{ selectedPath?.setupMinutesMin }}-{{ selectedPath?.setupMinutesMax }} dk
         </dd>
       </div>
-      <div class="rounded-lg bg-[var(--panel)] px-4 py-3">
-        <dt class="text-sm text-[var(--muted)]">Aylık maliyet</dt>
-        <dd class="mt-1 text-lg">
+      <div class="cost-metric">
+        <dt>Aylık maliyet</dt>
+        <dd>
           {{ formatTry(cost.monthlyTry) }}
-          <span class="text-sm text-[var(--muted)]">({{ formatUsd(cost.monthlyUsd) }})</span>
+          <span>({{ formatUsd(cost.monthlyUsd) }})</span>
         </dd>
       </div>
-      <div class="rounded-lg bg-[var(--panel)] px-4 py-3">
-        <dt class="text-sm text-[var(--muted)]">Yıllık maliyet</dt>
-        <dd class="mt-1 text-lg">
+      <div class="cost-metric">
+        <dt>Yıllık maliyet</dt>
+        <dd>
           {{ formatTry(cost.yearlyTry) }}
-          <span class="text-sm text-[var(--muted)]">({{ formatUsd(cost.yearlyUsd) }})</span>
+          <span>({{ formatUsd(cost.yearlyUsd) }})</span>
         </dd>
       </div>
-      <div class="rounded-lg bg-[var(--panel)] px-4 py-3">
-        <dt class="text-sm text-[var(--muted)]">En ucuz 4 platforma göre yıllık fark</dt>
-        <dd class="mt-1 text-lg">
+      <div class="cost-metric">
+        <dt>En ucuz 4 platforma göre yıllık fark</dt>
+        <dd>
           {{ formatTry(annualSavingsTry(cost.yearlyTry, calculator.streamingTiers[0]?.monthlyTry ?? 0)) }}
         </dd>
       </div>
     </dl>
 
-    <div class="space-y-3">
+    <div class="mt-5 space-y-3">
       <div v-for="bar in bars" :key="bar.label">
         <div class="mb-1 flex items-baseline justify-between gap-3 text-sm">
           <span>{{ bar.label }}</span>
-          <span class="text-[var(--muted)]">{{ bar.display }}</span>
+          <span class="font-mono-ui text-[var(--ink-secondary)]">{{ bar.display }}</span>
         </div>
-        <div class="h-3 overflow-hidden rounded-full bg-[var(--line)]">
-          <div class="h-full bg-[var(--accent)]" :style="{ width: bar.width }" />
+        <div class="cost-bar-track">
+          <div
+            class="cost-bar-fill"
+            :class="{ 'is-own': bar.own }"
+            :style="{ width: bar.width }"
+          />
         </div>
       </div>
     </div>
 
-    <ul class="space-y-1 text-sm text-[var(--muted)]">
+    <ul class="mt-4 space-y-1 text-sm text-[var(--ink-secondary)]">
       <li v-for="tier in calculator.streamingTiers" :key="tier.id">
         {{ tier.label }} ile yıllık tasarruf:
         {{ formatTry(annualSavingsTry(cost.yearlyTry, tier.monthlyTry)) }}
@@ -133,3 +139,56 @@ const bars = computed(() => {
     </ul>
   </div>
 </template>
+
+<style scoped>
+.cost-input {
+  margin-top: 0.5rem;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--surface);
+  padding: 0.55rem 0.75rem;
+}
+
+.cost-metric {
+  border: 1px solid var(--border);
+  border-radius: 0.95rem;
+  background: var(--surface-muted);
+  padding: 0.95rem 1rem;
+}
+
+.cost-metric dt {
+  color: var(--ink-secondary);
+  font-size: 0.85rem;
+}
+
+.cost-metric dd {
+  margin-top: 0.3rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.cost-metric dd span {
+  color: var(--ink-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cost-bar-track {
+  height: 0.7rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+
+.cost-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--ink-muted) 55%, var(--surface-muted));
+}
+
+.cost-bar-fill.is-own {
+  background: var(--accent);
+}
+</style>

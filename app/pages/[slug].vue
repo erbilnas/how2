@@ -66,19 +66,19 @@ const toc = computed(() =>
       />
     </div>
 
-    <p class="mt-8 text-sm text-[var(--muted)]">
+    <p class="mt-8 text-sm text-[var(--ink-secondary)]">
       <NuxtLink to="/" class="hover:text-[var(--ink)]">how2</NuxtLink>
       <span> / {{ guide.slug }}</span>
     </p>
-    <h1 class="font-display mt-3 max-w-3xl text-4xl font-semibold tracking-tight">
+    <h1 class="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight">
       {{ guide.title }}
     </h1>
-    <p class="guide-prose mt-4 max-w-3xl text-[var(--muted)]">
+    <p class="guide-prose mt-4 max-w-3xl text-[var(--ink-secondary)]">
       {{ guide.summary }}
     </p>
-    <p class="mt-2 text-sm text-[var(--muted)]">{{ guide.updatedLabel }}</p>
+    <p class="mt-2 text-sm text-[var(--ink-muted)]">{{ guide.updatedLabel }}</p>
 
-    <div class="mt-8 space-y-5">
+    <div class="mt-8">
       <PathSelector
         :paths="guide.paths"
         :model-value="progress.pathId.value"
