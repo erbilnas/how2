@@ -72,36 +72,11 @@ function assertNever(block: never): never {
             :code="block.code"
             :filename="block.filename"
           />
-          <div v-else-if="block.type === 'table'" class="max-w-full overflow-x-auto">
-            <table class="w-full min-w-[36rem] border-collapse text-left text-sm">
-              <thead>
-                <tr class="border-b border-[var(--line)]">
-                  <th
-                    v-for="column in block.columns"
-                    :key="column"
-                    class="px-3 py-2 font-medium"
-                  >
-                    {{ column }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="(row, rowIndex) in block.rows"
-                  :key="rowIndex"
-                  class="border-b border-[var(--line)] align-top"
-                >
-                  <td
-                    v-for="(cell, cellIndex) in row"
-                    :key="cellIndex"
-                    class="px-3 py-3"
-                  >
-                    {{ cell }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable
+            v-else-if="block.type === 'table'"
+            :columns="block.columns"
+            :rows="block.rows"
+          />
           <figure v-else-if="block.type === 'image'" class="mx-auto max-w-md">
             <img
               :src="block.src"
