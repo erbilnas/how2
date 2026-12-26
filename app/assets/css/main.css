@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #141414;
+  --paper: #f7f5f2;
+  --muted: #6b6760;
+  --line: #e4e0d8;
+  --accent: #1f3a2e;
+  --panel: #efece6;
+}
+
+.dark {
+  --ink: #f3efe8;
+  --paper: #12110f;
+  --muted: #a39e94;
+  --line: #2a2824;
+  --accent: #c5d5c8;
+  --panel: #1b1916;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  min-height: 100dvh;
+  font-family:
+    "Avenir Next",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.font-display {
+  font-family:
+    "Iowan Old Style",
+    "Palatino Linotype",
+    Palatino,
+    "Book Antiqua",
+    Georgia,
+    serif;
+}
+
+.font-mono-ui {
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    monospace;
+}
+
+.guide-prose {
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.guide-prose p {
+  text-wrap: pretty;
+}
